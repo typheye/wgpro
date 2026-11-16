@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Typheye Car（tCar）页面主题：沿用 tCar 原工程的深色全屏样式。
+     TCarActivity 继承 ComponentActivity，因此用平台 Material 主题即可，不引入 AppCompat。 -->
+<resources>
+    <style name="Theme.WGPro.TCar" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#0B0D10</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

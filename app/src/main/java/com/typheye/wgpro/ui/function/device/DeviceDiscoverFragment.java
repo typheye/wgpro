@@ -53,6 +53,31 @@ public class DeviceDiscoverFragment extends Fragment {
         showEmptyResult();
     };
 
+    /** 空态标题：子类可按设备类型替换文案。 */
+    protected int emptyTitleRes() {
+        return R.string.add_device_empty_title;
+    }
+
+    /** 空态说明：子类可按设备类型替换文案。 */
+    protected int emptyDescRes() {
+        return R.string.add_device_empty_desc;
+    }
+
+    /** 本页添加的设备写入设备库的 type。 */
+    protected String addedDeviceType() {
+        return "xiaomi";
+    }
+
+    /** 发现卡片副标题里的服务名。 */
+    protected String addDeviceServiceLabel() {
+        return "小米运动健康";
+    }
+
+    /** 添加确认弹窗标题。 */
+    protected String addConfirmTitle() {
+        return "添加设备";
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -69,9 +94,9 @@ public class DeviceDiscoverFragment extends Fragment {
         View empty = view.findViewById(R.id.add_device_empty);
         if (empty != null) {
             ((TextView) empty.findViewById(R.id.stream_empty_title))
-                    .setText(R.string.add_device_empty_title);
+                    .setText(emptyTitleRes());
             ((TextView) empty.findViewById(R.id.stream_empty_description))
-                    .setText(R.string.add_device_empty_desc);
+                    .setText(emptyDescRes());
         }
         nodeApi = Wearable.getNodeApi(requireContext().getApplicationContext());
         com.typheye.wgpro.ui.widget.WGProRefreshLayout refresh =
@@ -211,7 +236,7 @@ public class DeviceDiscoverFragment extends Fragment {
         initial.setText(deviceName.substring(0, 1).toUpperCase());
         title.setText(deviceName);
         ((TextView) root.findViewById(R.id.device_option_subtitle))
-                .setText("可添加 | 小米运动健康");
+                .setText("可添加 | " + addDeviceServiceLabel());
         View empty = root.findViewById(R.id.add_device_empty);
         if (empty != null) {
             empty.setVisibility(View.GONE);
@@ -229,12 +254,12 @@ public class DeviceDiscoverFragment extends Fragment {
         final String id = discoveredNodeId;
         final String name = discoveredNodeName == null ? "" : discoveredNodeName;
         new com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder(requireContext())
-                .setTitle("添加设备")
+                .setTitle(addConfirmTitle())
                 .setMessage("将把「" + name + "」加入设备列表。")
                 .setNegativeButton("取消", null)
                 .setPositiveButton("添加", (dialog, which) -> {
                     try (DeviceDatabase db = new DeviceDatabase(requireContext())) {
-                        db.upsert(id, name, "xiaomi", true);
+                        db.upsert(id, name, addedDeviceType(), true);
                     }
                     requireActivity().finish();
                 })

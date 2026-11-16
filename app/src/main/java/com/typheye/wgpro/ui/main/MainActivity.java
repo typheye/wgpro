@@ -69,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
     public static final String EXTRA_LOGIN_GRANT_REQUEST_ID = "login_grant_request_id";
     private static final String KEY_SELECTED_ITEM = "selected_bottom_nav_item";
     private static final String[] HOME_TAB_TITLES = {"动态", "应用", "资源"};
-    private static final String[] DEVICE_TAB_TITLES = {"穿戴设备", "模拟设备"};
+    private static final String[] DEVICE_TAB_TITLES = {"穿戴设备", "其他设备"};
     private static final long FOREGROUND_REFRESH_MIN_INTERVAL_MS = 5_000L;
 
     private Toolbar toolbar;
@@ -1174,21 +1174,35 @@ public class MainActivity extends AppCompatActivity {
             openCompose();
             return true;
         } else if (id == R.id.action_device_add) {
-            // 「模拟设备」页右上角 + → 走创建设备（模拟设备）引导；其余出口仍是添加设备页
+            // 按设备页当前标签分流
             com.typheye.wgpro.ui.main.mainFragments.DeviceFragment devices =
                     com.typheye.wgpro.ui.main.mainFragments.DeviceFragment.current();
-            boolean virtualPage = devices != null && devices.isAdded() && devices.isVirtualPage();
-            // 「模拟设备」页右上角 + → 创建设备；其余出口仍是添加设备
-            // 统一入口：同一个 AddDeviceActivity，按 mode 挂不同 Fragment
-            startActivity(new Intent(this,
-                    com.typheye.wgpro.ui.function.device.AddDeviceActivity.class)
-                    .putExtra(com.typheye.wgpro.ui.function.device.AddDeviceActivity.EXTRA_MODE,
-                            virtualPage
-                                    // 创建设备页必须带「镜像（机型）列表」：走 VirtualDeviceListFragment
-                                    // （云端机型列表 + 右上角「从本地导入镜像包」都可用）；
-                                    // 空的 CreateDeviceFragment 保留但不作为入口
-                                    ? com.typheye.wgpro.ui.function.device.AddDeviceActivity.MODE_VIRTUAL
-                                    : com.typheye.wgpro.ui.function.device.AddDeviceActivity.MODE_WEARABLE));
+            boolean otherPage = devices != null && devices.isAdded() && devices.isOtherPage();
+            if (otherPage) {
+                // 「其他设备」页：直接进入「添加其他设备」
+                startActivity(new Intent(this,
+                        com.typheye.wgpro.ui.function.device.AddDeviceActivity.class)
+                        .putExtra(com.typheye.wgpro.ui.function.device
+                                        .AddDeviceActivity.EXTRA_MODE,
+                                com.typheye.wgpro.ui.function.device
+                                        .AddDeviceActivity.MODE_OTHER));
+                return true;
+            }
+            // 「穿戴设备」页：保持原选择弹窗（添加设备 / 创建设备）
+            new com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder(this)
+                    .setTitle("请选择")
+                    .setItems(new CharSequence[]{"添加设备", "创建设备"}, (dialog, which) -> {
+                        startActivity(new Intent(this,
+                                com.typheye.wgpro.ui.function.device.AddDeviceActivity.class)
+                                .putExtra(com.typheye.wgpro.ui.function.device
+                                                .AddDeviceActivity.EXTRA_MODE,
+                                        which == 1
+                                                ? com.typheye.wgpro.ui.function.device
+                                                        .AddDeviceActivity.MODE_VIRTUAL
+                                                : com.typheye.wgpro.ui.function.device
+                                                        .AddDeviceActivity.MODE_WEARABLE));
+                    })
+                    .show();
             return true;
         }
         if (id == R.id.action_settings) {

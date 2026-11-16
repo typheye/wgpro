@@ -11,7 +11,21 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
 
     /** 模拟设备（模拟器）在 devices 表里的 type；与真机设备共用表但严格隔离查询。 */
     public static final String TYPE_VIRTUAL = "virtual";
-    private static final int VERSION = 2;
+    /**
+     * 其他设备在 devices 表里的 type 标识。
+     *
+     * <p>设备页的「其他设备」标签只查询这一类；「穿戴设备」标签固定包含小米真机与模拟设备。
+     * 非 Xiaomi 的已配对真机（历史上并入穿戴设备页）继续留在穿戴设备页，不迁入这一类。</p>
+     */
+    public static final String TYPE_OTHER = "other";
+    /**
+     * 设备库 {@code class} 列里 Typheye Car 车机的标识。
+     *
+     * <p>车机与其他设备共用 {@code type='other'}，靠 {@code class='tcar'} 区分，
+     * 避免为每一种「其他设备」新增一个 type。</p>
+     */
+    public static final String CLASS_TCAR = "tcar";
+    private static final int VERSION = 3;
 
     public DeviceDatabase(Context c) {
         super(c, DB, null, VERSION);
@@ -20,7 +34,7 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE devices(id TEXT PRIMARY KEY, model TEXT NOT NULL, type TEXT NOT NULL, "
                 + "version TEXT, connected INTEGER, last_seen INTEGER, note TEXT, created_at INTEGER, "
-                + "connected_at INTEGER, disconnected_at INTEGER)");
+                + "connected_at INTEGER, disconnected_at INTEGER, class TEXT)");
     }
 
     public void onUpgrade(SQLiteDatabase db, int o, int n) {
@@ -31,6 +45,9 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
             db.execSQL("UPDATE devices SET created_at=last_seen WHERE created_at IS NULL");
             db.execSQL("UPDATE devices SET connected_at=last_seen WHERE connected<>0 AND connected_at IS NULL");
             db.execSQL("UPDATE devices SET disconnected_at=last_seen WHERE connected=0 AND disconnected_at IS NULL");
+        }
+        if (o < 3) {
+            db.execSQL("ALTER TABLE devices ADD COLUMN class TEXT");
         }
     }
 
@@ -61,6 +78,30 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
         v.put("created_at", now);
         if (connected) v.put("connected_at", now); else v.put("disconnected_at", now);
         getWritableDatabase().insertWithOnConflict("devices", null, v, SQLiteDatabase.CONFLICT_IGNORE);
+    }
+
+    /**
+     * 带 {@code class} 的插入/更新（Typheye Car 用）。
+     *
+     * <p>与 {@link #upsert} 不同：同一个 id 已存在时更新显示名/类型/class/连接状态，
+     * 不覆盖用户改过的备注与创建时间，方便重新扫描后刷新车机记录。</p>
+     */
+    public void upsertWithClass(String id, String model, String type, String cls, boolean connected) {
+        long now = System.currentTimeMillis();
+        ContentValues v = new ContentValues();
+        v.put("model", model);
+        v.put("type", type);
+        v.put("class", cls);
+        v.put("connected", connected ? 1 : 0);
+        v.put("last_seen", now);
+        if (connected) v.put("connected_at", now); else v.put("disconnected_at", now);
+        int updated = getWritableDatabase().update("devices", v, "id=?", new String[]{id});
+        if (updated == 0) {
+            v.put("id", id);
+            v.put("version", "UnKnown Version");
+            v.put("created_at", now);
+            getWritableDatabase().insert("devices", null, v);
+        }
     }
 
     public void remove(String id) {
@@ -100,6 +141,17 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
                 "type=? AND connected<>0", new String[]{type});
     }
 
+    /** 进程重启后把某一类设备（例如 class='tcar'）的遗留连接状态清零。 */
+    public int markClassConnectedOffline(String cls) {
+        long now = System.currentTimeMillis();
+        ContentValues values = new ContentValues();
+        values.put("connected", 0);
+        values.put("last_seen", now);
+        values.put("disconnected_at", now);
+        return getWritableDatabase().update("devices", values,
+                "class=? AND connected<>0", new String[]{cls});
+    }
+
     public int markOtherConnectedDevicesOffline(String type, String connectedId) {
         long now = System.currentTimeMillis();
         ContentValues values = new ContentValues();
@@ -128,15 +180,17 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
         return getReadableDatabase().rawQuery("SELECT * FROM devices ORDER BY last_seen DESC", null);
     }
 
-    public Cursor allExcept(String type) {
+    /** 取不属于给定任一类型的设备（按 last_seen 倒序）；空集合等价于 {@link #all()}。 */
+    public Cursor allExceptAny(String... types) {
+        if (types == null || types.length == 0) {
+            return all();
+        }
+        StringBuilder where = new StringBuilder();
+        for (int i = 0; i < types.length; i++) {
+            if (i > 0) where.append(" AND ");
+            where.append("type<>?");
+        }
         return getReadableDatabase().rawQuery(
-                "SELECT * FROM devices WHERE type<>? ORDER BY last_seen DESC", new String[]{type});
-    }
-
-    /** 真机分组用：排除某类之外，还要再排除模拟设备（模拟设备只属于「模拟设备」页）。 */
-    public Cursor allExcept(String type, String alsoExclude) {
-        return getReadableDatabase().rawQuery(
-                "SELECT * FROM devices WHERE type<>? AND type<>? ORDER BY last_seen DESC",
-                new String[]{type, alsoExclude});
+                "SELECT * FROM devices WHERE " + where + " ORDER BY last_seen DESC", types);
     }
 }

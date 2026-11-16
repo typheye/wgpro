@@ -3,4 +3,7 @@
     <!-- 添加设备页的空态文案：就是这一页原本的那两句，别改 -->
     <string name="add_device_empty_title">暂未发现设备</string>
     <string name="add_device_empty_desc">确认设备已开启并靠近手机，然后重新扫描。</string>
+    <!-- 「添加其他设备」页的空态文案 -->
+    <string name="add_other_device_empty_title">暂未发现其他设备</string>
+    <string name="add_other_device_empty_desc">确认设备已开启并靠近手机，然后重新扫描。</string>
 </resources>
