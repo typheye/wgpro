@@ -395,7 +395,8 @@ public class VirtualDeviceDetailFragment extends Fragment {
         infoList.removeAllViews();
         addInfoRow(infoList, "机型标识", code);
         addInfoRow(infoList, "镜像版本", version);
-        addInfoRow(infoList, "更新日期", date);
+        addInfoRow(infoList, "更新日期",
+                com.typheye.wgpro.utils.TimeLabels.shortTime(date));
 
         shellLoading(false);
         refreshAction();

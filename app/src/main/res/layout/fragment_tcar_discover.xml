@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 「添加其他设备」→ Typheye Car：扫描附近车机 WiFi 的结果页。
+<!-- 「添加其他设备」：扫描附近其他设备 WiFi 的结果页。
      结构与 fragment_device_discover 保持一致：同一套下拉刷新 + 标准空态，
      顶部留白/刷新圈偏移由宿主 AddDeviceActivity 的 AppBarBlur 递归处理。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"

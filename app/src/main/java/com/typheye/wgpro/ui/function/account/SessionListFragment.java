@@ -219,8 +219,10 @@ public class SessionListFragment extends Fragment {
         appendDetail(detail, "客户端版本", session.optString("client_version"));
         appendDetail(detail, "位置", session.optString("location"));
         appendDetail(detail, "IP", session.optString("ip"));
-        appendDetail(detail, "登录时间", session.optString("created_at"));
-        appendDetail(detail, "最后活跃", session.optString("last_seen_at"));
+        appendDetail(detail, "登录时间",
+                com.typheye.wgpro.utils.TimeLabels.shortTime(session.optString("created_at")));
+        appendDetail(detail, "最后活跃",
+                com.typheye.wgpro.utils.TimeLabels.shortTime(session.optString("last_seen_at")));
         WGProBottomSheetDialog dialog = new WGProAlertDialogBuilder(requireContext())
                 .setTitle("会话详情").setView(content).setNegativeButton("关闭", null).create();
         content.findViewById(R.id.sheet_device_transfer).setOnClickListener(v -> {

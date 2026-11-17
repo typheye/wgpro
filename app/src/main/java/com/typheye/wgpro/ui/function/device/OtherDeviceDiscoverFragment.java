@@ -42,11 +42,11 @@ import java.util.List;
  * <p>与「穿戴设备」的 XMS 扫描是两套独立来源：这里扫描附近前缀为
  * {@code "Typheye Car "} 的 WiFi，点选后：</p>
  * <ol>
- *   <li>提醒用户连接车机 WiFi（Android 10+ 由系统弹确认框，密码固定
+ *   <li>提醒用户连接设备 WiFi（Android 10+ 由系统弹确认框，密码固定
  *       {@code hitypheye}）；</li>
- *   <li>连接成功后要求登录车机账号（预填上次的账号密码，保存在加密 prefs）；</li>
+ *   <li>连接成功后要求登录设备账号（预填上次的账号密码，保存在加密 prefs）；</li>
  *   <li>登录成功才写入设备库（{@code type='other'}、{@code class='tcar'}），
- *       随后释放车机 WiFi。</li>
+ *       随后释放设备 WiFi。</li>
  * </ol>
  */
 public class OtherDeviceDiscoverFragment extends Fragment {
@@ -78,7 +78,8 @@ public class OtherDeviceDiscoverFragment extends Fragment {
                         beginScan();
                     } else {
                         WGProHint.showError(requireContext(), "需要附近设备权限",
-                                "授予「附近的设备」和「位置信息」权限后才能扫描车机 WiFi。下拉刷新可重新申请。");
+                                "授予「附近的设备」和「位置信息」权限后才能扫描附近其他设备。下拉刷新可重新申请。");
+                        showNoNearbyDevices();
                     }
                 });
     }
@@ -140,6 +141,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
         if (!isAdded() || !resumed || scanning || connecting) return;
 
         if (!TCarWifi.isWifiEnabled(requireContext())) {
+            showNoNearbyDevices();
             stopRefresh();
             if (!wifiPrompted) {
                 wifiPrompted = true;
@@ -148,6 +150,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
             return;
         }
         if (!TCarWifi.hasScanPermission(requireContext())) {
+            showNoNearbyDevices();
             stopRefresh();
             // 每次进入本页只自动弹一次权限框，避免从权限框返回后又被立刻弹一次。
             if (!permissionRequested) {
@@ -158,6 +161,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
         }
         if (TCarWifi.needsLocationServices()
                 && !TCarWifi.locationServicesEnabled(requireContext())) {
+            showNoNearbyDevices();
             stopRefresh();
             promptLocationOff();
             return;
@@ -182,7 +186,8 @@ public class OtherDeviceDiscoverFragment extends Fragment {
                 if (!isAdded()) return;
                 scanning = false;
                 setRefresh(false);
-                WGProHint.showError(requireContext(), "扫描车机 WiFi 失败", message);
+                WGProHint.showError(requireContext(), "扫描其他设备失败", message);
+                showNoNearbyDevices();
             }
         });
     }
@@ -210,8 +215,8 @@ public class OtherDeviceDiscoverFragment extends Fragment {
             }
         }
         if (available.isEmpty()) {
-            showEmpty("暂未发现可添加的车机",
-                    "附近车机都已添加，或暂未发现新的车机。确认车机已通电并开启 WiFi 后下拉刷新。");
+            showEmpty("暂未发现可添加的其他设备",
+                    "附近其他设备都已添加，或暂未发现新的设备。确认设备已通电并开启 WiFi 后下拉刷新。");
             return;
         }
         emptyView.setVisibility(View.GONE);
@@ -231,8 +236,8 @@ public class OtherDeviceDiscoverFragment extends Fragment {
     private void confirmConnect(@NonNull String ssid) {
         if (connecting) return;
         new WGProAlertDialogBuilder(requireContext())
-                .setTitle("连接车机 WiFi")
-                .setMessage("将连接「" + ssid + "」。车机 WiFi 密码已内置，连接成功后需要登录车机账号。")
+                .setTitle("连接其他设备")
+                .setMessage("将连接「" + ssid + "」。连接成功后需要验证设备登录凭据。")
                 .setNegativeButton("取消", null)
                 .setPositiveButton("连接", (dialog, which) -> {
                     // setPositiveButton 的通用包装会在监听器返回后才 dismiss。
@@ -255,7 +260,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
             @Override
             public void onConnected(Network network) {
                 if (!isAdded()) return;
-                // 这里**不能**把 connecting 置回 false：车机 WiFi 已连上，但登录还没结束。
+                // 这里**不能**把 connecting 置回 false：设备 WiFi 已连上，但登录还没结束。
                 // 保持 true 直到登录成功（或用户取消登录），取消时由 onDismiss 释放 WiFi。
                 discoverCoreHost(ssid, network);
             }
@@ -276,7 +281,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
         ((TextView) progressView.findViewById(android.R.id.message))
                 .setText(message);
         connectionDialog = new WGProAlertDialogBuilder(requireContext())
-                .setTitle("连接车机")
+                .setTitle("连接其他设备")
                 .setView(progressView)
                 .setCancelable(false)
                 .setNegativeButton("取消", (dialog, which) -> {
@@ -323,7 +328,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
                     dismissConnectionDialog();
                     connecting = false;
                     releaseConnection();
-                    WGProHint.showError(requireContext(), "连接车机服务失败", result);
+                    WGProHint.showError(requireContext(), "连接其他设备服务失败", result);
                     return;
                 }
                 requestLogin(ssid, network, discoveredHost);
@@ -363,7 +368,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
                 passwordLayout.setError(null);
                 if (username.isEmpty() || password.isEmpty()) {
                     statusView.setVisibility(View.VISIBLE);
-                    statusView.setText("请输入车机账号和密码");
+                    statusView.setText("请输入设备账号和密码");
                     if (username.isEmpty()) usernameLayout.setError("请输入账号");
                     if (password.isEmpty()) passwordLayout.setError("请输入密码");
                     return;
@@ -432,21 +437,21 @@ public class OtherDeviceDiscoverFragment extends Fragment {
         return value == null ? "" : value.toString();
     }
 
-    /** 车机登录失败信息：把 tCar 的英文内部错误翻成可操作的中文，其余原样展示。 */
+    /** 其他设备登录失败信息：把内部错误翻成可操作的中文，其余原样展示。 */
     @NonNull
     private static String loginErrorText(@NonNull Throwable error) {
         String raw = error.getMessage();
         if (raw == null || raw.trim().isEmpty()) return "登录失败";
         String lower = raw.toLowerCase(java.util.Locale.ROOT);
         if (lower.contains("invalid username or password")) {
-            return "车机账号或密码错误";
+            return "设备账号或密码错误";
         }
         if (lower.contains("timed out") || lower.contains("timeout")) {
-            return "连接车机超时，请重试";
+            return "连接其他设备超时，请重试";
         }
         if (lower.contains("failed to connect") || lower.contains("connection refused")
                 || lower.contains("connect failed")) {
-            return "无法连接车机服务，请确认车机已启动";
+            return "无法连接其他设备服务，请确认设备已启动";
         }
         return raw;
     }
@@ -467,6 +472,12 @@ public class OtherDeviceDiscoverFragment extends Fragment {
         ((TextView) emptyView.findViewById(R.id.stream_empty_description)).setText(description);
     }
 
+    private void showNoNearbyDevices() {
+        if (container != null && container.getChildCount() > 0) return;
+        showEmpty("暂未发现可添加的其他设备",
+                "附近暂无可添加设备。确认设备已通电并开启 WiFi 后下拉刷新重试。");
+    }
+
     private void hideStateMessage() {
         if (emptyView != null) emptyView.setVisibility(View.GONE);
     }
@@ -485,7 +496,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
         if (!isAdded()) return;
         new WGProAlertDialogBuilder(requireContext())
                 .setTitle("需要开启 WLAN")
-                .setMessage("扫描附近车机需要先开启 WLAN。开启后回到本页会自动重新扫描。")
+                .setMessage("扫描附近其他设备需要先开启 WLAN。开启后回到本页会自动重新扫描。")
                 .setNegativeButton("取消", null)
                 .setPositiveButton("去开启", (dialog, which) -> {
                     try {
@@ -501,7 +512,7 @@ public class OtherDeviceDiscoverFragment extends Fragment {
         if (!isAdded()) return;
         new WGProAlertDialogBuilder(requireContext())
                 .setTitle("需要开启位置信息")
-                .setMessage("Android 12 及以下扫描 WiFi 需要打开系统位置信息开关。")
+                .setMessage("Android 12 及以下扫描附近设备 WiFi 需要打开系统位置信息开关。")
                 .setNegativeButton("取消", null)
                 .setPositiveButton("去开启", (dialog, which) -> {
                     try {

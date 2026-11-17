@@ -27,6 +27,7 @@ import com.typheye.wgpro.ui.function.account.UserDetailActivity;
 import com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder;
 import com.typheye.wgpro.ui.widget.WGProProgressRunner;
 import com.typheye.wgpro.utils.InboxNotificationHelper;
+import com.typheye.wgpro.utils.TimeLabels;
 import com.typheye.wgpro.utils.tAccUtils;
 
 import java.util.LinkedHashMap;
@@ -185,7 +186,7 @@ public class SystemMessageDetailFragment extends Fragment {
         Collections.reverse(items);
         String previousDate = "";
         for (JSONObject item : items) {
-            String date = dateLabel(item.optString("created_at", ""));
+            String date = TimeLabels.shortTime(item.optString("created_at", ""));
             if (!date.equals(previousDate)) {
                 list.addView(dateHeader(date));
                 previousDate = date;
@@ -226,7 +227,7 @@ public class SystemMessageDetailFragment extends Fragment {
         view.setTextColor(com.typheye.wgpro.ui.widget.WGProColors.of(requireContext(), R.color.text_tertiary));
         view.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.topMargin = dp(12);
+        params.topMargin = dp(8);
         params.bottomMargin = dp(8);
         view.setLayoutParams(params);
         return view;
@@ -476,7 +477,7 @@ public class SystemMessageDetailFragment extends Fragment {
     private void showMessageDetail(JSONObject item) {
         StringBuilder detail = new StringBuilder();
         detail.append("标题：").append(item.optString("title", "系统消息")).append('\n');
-        detail.append("时间：").append(item.optString("created_at", "未知")).append('\n');
+        detail.append("时间：").append(TimeLabels.shortTime(item.optString("created_at", ""))).append('\n');
         detail.append("消息 ID：").append(item.optString("id", "未知")).append('\n');
         detail.append("内容：").append(item.optString("content", ""));
         new WGProAlertDialogBuilder(requireContext()).setTitle("消息详情")
@@ -583,15 +584,6 @@ public class SystemMessageDetailFragment extends Fragment {
     private String clearedTimeString(long millis) {
         return new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
                 .format(new java.util.Date(millis));
-    }
-
-    private String dateLabel(String value) {
-        try {
-            Date date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(value);
-            return new SimpleDateFormat("yyyy年M月d日 HH:mm", Locale.getDefault()).format(date);
-        } catch (Exception ignored) {
-            return value;
-        }
     }
 
     private int dp(int value) {

@@ -321,8 +321,10 @@ public final class ResourceDetailActivity extends BaseSectionActivity {
             list.removeAllViews();
             addInfoRow(list, "分类", categoryLabel(info.optString("category", "")));
             addInfoRow(list, "文件名", info.optString("file_name", ""));
-            addInfoRow(list, "创建日期", info.optString("created_at", ""));
-            addInfoRow(list, "更新日期", info.optString("updated_at", ""));
+            addInfoRow(list, "创建日期",
+                    com.typheye.wgpro.utils.TimeLabels.shortTime(info.optString("created_at", "")));
+            addInfoRow(list, "更新日期",
+                    com.typheye.wgpro.utils.TimeLabels.shortTime(info.optString("updated_at", "")));
         }
 
         private void addInfoRow(LinearLayout list, String label, String value) {

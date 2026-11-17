@@ -374,7 +374,9 @@ public final class DynamicDetailFragment extends Fragment {
     private void showCommentDetail(JSONObject item) {
         StringBuilder detail = new StringBuilder();
         detail.append("评论者：").append(item.optString("nick", "用户")).append('\n');
-        detail.append("评论时间：").append(item.optString("created_at", "未知")).append('\n');
+        detail.append("评论时间：")
+                .append(com.typheye.wgpro.utils.TimeLabels.shortTime(
+                        item.optString("created_at", ""))).append('\n');
         detail.append("评论 ID：").append(item.optString("id", "未知")).append('\n');
         detail.append("内容：").append(item.optString("content", ""));
         new WGProAlertDialogBuilder(requireContext()).setTitle("评论详情")

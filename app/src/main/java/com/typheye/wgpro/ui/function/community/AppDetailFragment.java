@@ -1514,7 +1514,8 @@ public final class AppDetailFragment extends Fragment {
         addInfoRow(list, "包名", app.optString("package", ""));
         addInfoRow(list, "版本", app.optString("version_name", ""));
         addInfoRow(list, "版本号", app.optString("version_code", ""));
-        addInfoRow(list, "更新日期", app.optString("updated_at", ""));
+        addInfoRow(list, "更新日期",
+                com.typheye.wgpro.utils.TimeLabels.shortTime(app.optString("updated_at", "")));
         addInfoRow(list, "语言", app.optString("language", ""));
         addInfoRow(list, "架构", app.optString("abi", ""));
         addInfoRow(list, "分级", app.optString("age_rating", ""));

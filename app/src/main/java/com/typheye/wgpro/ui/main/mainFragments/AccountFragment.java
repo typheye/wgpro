@@ -555,7 +555,10 @@ public class AccountFragment extends Fragment {
             if (result.length() > 0) result.append("\n\n");
             result.append(label);
             String time = item.optString("created_at", item.optString("last_viewed_at", ""));
-            if (!time.isEmpty()) result.append("\n").append(time);
+            if (!time.isEmpty()) {
+                result.append("\n").append(
+                        com.typheye.wgpro.utils.TimeLabels.shortTime(time));
+            }
         }
         return result.length() == 0 ? "这里暂时还没有内容。" : result.toString();
     }

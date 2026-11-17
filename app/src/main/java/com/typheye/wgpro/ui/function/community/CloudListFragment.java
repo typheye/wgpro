@@ -1554,7 +1554,7 @@ public class CloudListFragment extends Fragment {
         new WGProAlertDialogBuilder(requireContext()).setTitle("动态操作").setItems(new String[]{"移除", "元数据"}, (d, which) -> {
             if (which == 1) {
                 new WGProAlertDialogBuilder(requireContext()).setTitle("动态元数据")
-                        .setMessage("数据编号：" + key + "\n发布者 UID：" + item.optString("uid", item.optString("target_uid", "--")) + "\n发布时间：" + item.optString("created_at", "--"))
+                        .setMessage("数据编号：" + key + "\n发布者 UID：" + item.optString("uid", item.optString("target_uid", "--")) + "\n发布时间：" + com.typheye.wgpro.utils.TimeLabels.shortTime(item.optString("created_at", "")))
                         .setNegativeButton("关闭", null).show();
                 return;
             }

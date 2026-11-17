@@ -34,6 +34,7 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 sh gradlew :app:assembleDebug --con
 - 按需静态检查：`JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 sh gradlew :app:lintDebug --console=plain`。
 - 仪器测试在 `app/src/androidTest/`，通过 `:app:connectedDebugAndroidTest` 运行；先确认连接的是本任务目标设备。
 - `keystore.properties` 在配置阶段直接加载，debug/release 都使用现有签名配置。缺失时说明环境缺项；不要自动换成临时签名或把密码写入文档。
+- 修改 SQLite schema/version 后必须同时重建当前要安装的 debug 或 release APK；不能用旧包覆盖已升级的本地数据库，否则会触发 `Can't downgrade database from version N to M`。发布产物与 `app/build/outputs` 的版本必须一致。
 - 常规增量构建不需要先 `clean`。不要清空全局 Gradle 缓存或修改 Wrapper URL 来掩盖依赖问题。
 - Android Studio 同步/源码包重复下载问题见 [Gradle 环境指南](../_guide/android-studio-gradle-setup.md)。Wrapper 镜像与 Kotlin DSL 源码包下载是两条链路。
 
@@ -58,7 +59,8 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 sh gradlew :app:assembleDebug --con
 先用 `rg` 定位调用方、布局和资源引用，再修改公共入口。不要为一个页面另造全局组件或复制一套账户/下载状态。
 
 - Typheye Car 的 `192.168.66.1/test` 只是发现入口；必须从 `/test` 返回的 `devices[]` 中选择在线 `Core host` 的实际 `ip`，后续登录、遥测和视频流使用该 IP。不能把 `192.168.66.1` 当固定 Core host。
-- 添加其他设备页必须在渲染前过滤设备库中已存在的 `tcar:<SSID>`，已添加车机不能继续显示为“可添加”。
+- “添加其他设备”是包含 Typheye Car 在内的所有其他设备统一入口；扫描页的权限、加载、连接、登录、错误和空态文案必须统一称呼“其他设备/设备”，不得把扫描页整体写成“车机”。只有识别出具体类型后才显示 `Typheye Car`。
+- 添加其他设备页必须在渲染前过滤设备库中已存在的 `tcar:<SSID>`，已添加设备不能继续显示为“可添加”。
 - Typheye Car 添加流程固定为：连接 WiFi 确认 → 不可取消但保留底部“取消”的圆形进度（正在连接 WLAN）→ “登录凭据”卡片 → 再次显示同一进度（正在连接）→ 成功返回设备列表/失败弹窗。空态不参与该流程。
 - 已添加车机再次进入车况页前，先自动连接并验证保存的登录凭据；凭据有效直接接管现有网络进入车况页，不展示内部登录页。仅权限/凭据异常时才弹出“登录凭据”供修改，验证成功后继续。
 - Typheye Car 设备详情固定提供“进入车况页面 / 访问控制面板 / 显示更多操作”，不再提供“修改登录凭据”入口；保存凭据错误时由进入车况页前的自动校验直接弹出“登录凭据”。“访问控制面板”先确认连接车机 WiFi，连接成功后用内置浏览器打开 `http://192.168.66.1`，返回时释放车机网络。“设备管理”只包含“修改备注 / 移除设备”，不得再暴露“清除 WiFi 凭据”。移除设备时可在内部清理保存的登录与 WiFi 凭据。
@@ -84,8 +86,12 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 sh gradlew :app:assembleDebug --con
 - **禁止修改 `app/src/main/res/layout/view_stream_empty.xml`**。通过 include/inflate 复用并设置标题/说明，不当卡片背景；空态上留白等于页面左右留白，避免与父容器 padding 重复叠加。
 - `view_stream_empty` **只能表示“没有数据/没有可添加结果”**。禁止用它显示“正在加载/正在扫描”、连接状态、成功结果、失败结果、权限不足或 WLAN 未开启；这些状态分别使用加载控件、提示或错误弹窗。
 - 首次加载结束并确认无结果后才能显示空态。用户后续主动下拉刷新时必须保留现有空态文本，只显示刷新指示器；刷新结束后再重新判断是否仍为空，不能因开始刷新而清空空态。
+- 首次进入页面后，只要最终没有任何可显示内容，就必须出现通用空态作为视觉兜底；权限拒绝、WLAN 未开启、扫描/网络/接口异常等都可以同时弹错误提示，但不得留下整页空白。已有卡片或消息时不能用空态覆盖内容。
 - 空态和列表应处于同一滚动内容体系，避免兄弟空态被应用栏覆盖或被列表挤到底部。
 - 页面包含 `WGProRefreshLayout` 时，必须注册实际的刷新动作；下拉应触发与页面菜单/按钮相同的重新加载或扫描流程，并在成功、失败、超时和暂停后可靠收起刷新指示器。
+- 用户可见时间统一使用 `utils/TimeLabels.shortTime(...)`：按当前时间显示“刚刚 / N 分钟前 / 今天 HH:mm / 昨天 HH:mm / M月d日 HH:mm / yyyy年M月d日 HH:mm”。列表和详情不得直接展示原始 `created_at`、`last_seen_at` 等完整时间戳。
+- 短时间仅用于渲染，数据库、缓存与接口继续保存原始时间，消息、系统通知和历史记录不得因展示格式化而丢失或截断。
+- 私聊与系统消息的时间行统一为 12sp、上下各 8dp，并保持同样的居中样式，不能各自维护不同内边距。
 
 ### 4.3 系统栏、滚动与页面
 

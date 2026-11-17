@@ -34,6 +34,7 @@ import com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder;
 import com.typheye.wgpro.ui.widget.WGProBottomSheetDialog;
 import com.typheye.wgpro.ui.widget.WGProProgressRunner;
 import com.typheye.wgpro.utils.InboxNotificationHelper;
+import com.typheye.wgpro.utils.TimeLabels;
 import com.typheye.wgpro.utils.tAccUtils;
 
 import org.json.JSONArray;
@@ -368,7 +369,7 @@ public class ChatActivity extends BaseSectionActivity {
             TextView label = stateText(shortTime(raw));
             label.setGravity(Gravity.CENTER); label.setTextSize(12);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-            params.topMargin = dp(7); params.bottomMargin = dp(7); label.setLayoutParams(params);
+            params.topMargin = dp(8); params.bottomMargin = dp(8); label.setLayoutParams(params);
             return label;
         }
 
@@ -378,14 +379,7 @@ public class ChatActivity extends BaseSectionActivity {
         }
 
         private String shortTime(String value) {
-            try {
-                java.util.Date time = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",
-                        java.util.Locale.getDefault()).parse(value);
-                java.text.SimpleDateFormat day = new java.text.SimpleDateFormat("yyyy-MM-dd",
-                        java.util.Locale.getDefault());
-                String pattern = day.format(time).equals(day.format(new java.util.Date())) ? "HH:mm" : "MM-dd HH:mm";
-                return new java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(time);
-            } catch (Exception ignored) { return value; }
+            return TimeLabels.shortTime(value == null ? "" : value);
         }
 
         private View bubble(JSONObject item) {
@@ -462,7 +456,7 @@ public class ChatActivity extends BaseSectionActivity {
                     .append(mine ? "我" : item.optString("sender_nick", "对方"))
                     .append('\n');
             detail.append("发送时间：")
-                    .append(item.optString("created_at", "未知")).append('\n');
+                    .append(TimeLabels.shortTime(item.optString("created_at", ""))).append('\n');
             detail.append("消息类型：")
                     .append(messageTypeLabel(item.optString("message_type", "text")))
                     .append('\n');
