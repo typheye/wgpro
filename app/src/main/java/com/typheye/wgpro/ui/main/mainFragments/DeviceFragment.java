@@ -30,6 +30,7 @@ import com.typheye.wgpro.data.DeviceDatabase;
 import com.typheye.wgpro.ui.function.WebActivity;
 import com.typheye.wgpro.ui.function.device.AddDeviceActivity;
 import com.typheye.wgpro.ui.main.MainActivity;
+import com.typheye.wgpro.ui.widget.TextInputDialog;
 import com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder;
 import com.typheye.wgpro.ui.widget.WGProBottomSheetDialog;
 import com.typheye.wgpro.ui.widget.WGProProgressRunner;
@@ -683,26 +684,12 @@ public class DeviceFragment extends Fragment {
     }
 
     private void showNoteDialog(String id, String currentNote) {
-        View content = getLayoutInflater().inflate(R.layout.dialog_edittext, null, false);
-        TextInputLayout layout = content.findViewById(R.id.textInputLayout);
-        TextInputEditText input = content.findViewById(R.id.editText);
-        layout.setHint("备注");
-        input.setText(currentNote == null ? "" : currentNote);
-        input.setSelection(input.length());
-        input.setSingleLine(true);
-        WGProBottomSheetDialog dialog = new WGProAlertDialogBuilder(requireContext())
-                .setTitle("修改设备备注").setView(content).setNegativeButton("取消", null)
-                .setPositiveButton("保存", null).create();
-        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
-                    String value = input.getText() == null ? "" : input.getText().toString().trim();
-                    try (DeviceDatabase db = new DeviceDatabase(requireContext())) {
-                        db.updateNote(id, value);
-                    }
-                    dialog.dismiss();
-                    refresh();
-                }));
-        dialog.show();
+        TextInputDialog.showNote(requireContext(), "修改备注", "备注", currentNote, 0, value -> {
+            try (DeviceDatabase db = new DeviceDatabase(requireContext())) {
+                db.updateNote(id, value);
+            }
+            refresh();
+        });
     }
 
     private static final class LocalPageAdapter

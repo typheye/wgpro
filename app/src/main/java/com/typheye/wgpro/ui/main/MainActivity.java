@@ -1201,8 +1201,15 @@ public class MainActivity extends AppCompatActivity {
             boolean otherPage = devices != null && devices.isAdded() && devices.isOtherPage();
             new com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder(this)
                     .setTitle("添加")
-                    .setItems(otherPage ? new CharSequence[]{"远程桌面"}
+                    .setItems(otherPage ? new CharSequence[]{"扫描其他设备", "远程桌面"}
                             : new CharSequence[]{"设备", "模拟器"}, (dialog, which) -> {
+                        if (otherPage && which == 0) {
+                            startActivity(new Intent(this,
+                                    com.typheye.wgpro.ui.function.device.AddDeviceActivity.class)
+                                    .putExtra(com.typheye.wgpro.ui.function.device.AddDeviceActivity.EXTRA_MODE,
+                                            com.typheye.wgpro.ui.function.device.AddDeviceActivity.MODE_OTHER));
+                            return;
+                        }
                         if (otherPage) {
                             if (!com.typheye.remote.RemoteDevices.supported()) {
                                 com.typheye.wgpro.ui.widget.WGProHint.showInfo(this, "远程桌面",

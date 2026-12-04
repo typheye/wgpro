@@ -155,15 +155,18 @@ class RemoteSessionActivity : AppCompatActivity() {
         }
     }
     private fun requestPassword(current: RdpHost) {
-        val field = TextInputEditText(this).apply { isSaveEnabled = false; if (android.os.Build.VERSION.SDK_INT >= 26) importantForAutofill = android.view.View.IMPORTANT_FOR_AUTOFILL_NO; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
-        val layout = TextInputLayout(this).apply { hint = "密码"; endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE; addView(field) }
-        val dialog = WGProAlertDialogBuilder(this).setTitle("登录凭据").setMessage(current.displayName)
-            .setView(layout).setNegativeButton("取消") { _, _ -> finish() }
-            .setPositiveButton("连接") { _, _ -> showSession(current.copy(password = field.text.toString())) }.create()
+        var submitted = false
+        val dialog = com.typheye.wgpro.ui.widget.TextInputDialog.showPassword(
+            this, "登录凭据", current.displayName, "连接"
+        ) { value ->
+            submitted = true
+            showSession(current.copy(password = value))
+        }
         dialog.setOnCancelListener { finish() }
-        dialog.show()
+        dialog.setOnDismissListener { if (!submitted) finish() }
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
+
     private fun showSession(current: RdpHost) {
         host = current
     }

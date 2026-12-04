@@ -105,24 +105,18 @@ object RemoteDeviceActions {
         WGProAlertDialogBuilder(fragment.requireContext()).setTitle("设备管理")
             .setItems(arrayOf("修改备注", "移除设备")) { _, which ->
                 when (which) {
-                    0 -> {
-                        val field = com.google.android.material.textfield.TextInputEditText(fragment.requireContext())
-                        field.setText(note.orEmpty())
-                        val layout = com.google.android.material.textfield.TextInputLayout(fragment.requireContext())
-                        layout.hint = "备注"; layout.addView(field)
-                        WGProAlertDialogBuilder(fragment.requireContext()).setTitle("修改备注").setView(layout)
-                            .setNegativeButton("取消", null).setPositiveButton("保存") { _, _ ->
-                                val value = field.text.toString().trim()
-                                fragment.viewLifecycleOwner.lifecycleScope.launch {
-                                    try {
-                                        withContext(Dispatchers.IO) { DeviceDatabase(app).use { it.updateNote(id, value) } }
-                                        if (fragment.isAdded) onChanged.run()
-                                    } catch (e: Exception) {
-                                        if (e is kotlinx.coroutines.CancellationException) throw e
-                                        if (fragment.isAdded) WGProHint.showError(fragment.requireContext(), "保存失败", e.message ?: "无法保存备注")
-                                    }
-                                }
-                            }.show()
+                    0 -> com.typheye.wgpro.ui.widget.TextInputDialog.showNote(
+                        fragment.requireContext(), "修改备注", "备注", note, 0
+                    ) { value ->
+                        fragment.viewLifecycleOwner.lifecycleScope.launch {
+                            try {
+                                withContext(Dispatchers.IO) { DeviceDatabase(app).use { it.updateNote(id, value) } }
+                                if (fragment.isAdded) onChanged.run()
+                            } catch (e: Exception) {
+                                if (e is kotlinx.coroutines.CancellationException) throw e
+                                if (fragment.isAdded) WGProHint.showError(fragment.requireContext(), "保存失败", e.message ?: "无法保存备注")
+                            }
+                        }
                     }
                     1 -> WGProAlertDialogBuilder(fragment.requireContext()).setTitle("移除远程桌面")
                         .setMessage("移除后将清除这台电脑的连接资料与已保存密码。")

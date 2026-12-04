@@ -47,6 +47,9 @@ public class AddDeviceActivity extends AppCompatActivity {
     /** 远程桌面连接资料：复用本页应用栏和系统栏。 */
     public static final String MODE_REMOTE = "remote";
 
+    /** 其他设备扫描页（仅 UI 与刷新流程，扫描结果恒为空）。 */
+    public static final String MODE_OTHER = "other";
+
     private boolean virtualMode;
     /**
      * SAF 选镜像包：用 {@link ActivityResultContracts.GetContent}（ACTION_GET_CONTENT + type=*&#47;*）。
@@ -75,6 +78,7 @@ public class AddDeviceActivity extends AppCompatActivity {
         final boolean virtual = MODE_VIRTUAL.equals(mode);
         final boolean create = MODE_CREATE.equals(mode);
         final boolean remote = MODE_REMOTE.equals(mode);
+        final boolean other = MODE_OTHER.equals(mode);
         // 两种"创建设备"都要显示「从本地导入」菜单
         virtualMode = virtual || create;
         Toolbar toolbar = findViewById(R.id.add_device_toolbar);
@@ -82,6 +86,7 @@ public class AddDeviceActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
         toolbar.setTitle(remote ? (getIntent().hasExtra(com.typheye.remote.RemoteDeviceActions.EXTRA_HOST_ID)
                 ? "编辑设备信息" : "添加远程桌面")
+                : other ? "扫描其他设备"
                 : (virtual || create) ? "创建设备" : "添加设备");
 
         final android.view.View appBar = findViewById(R.id.app_bar_layout);
@@ -100,6 +105,8 @@ public class AddDeviceActivity extends AppCompatActivity {
                 args.putString(com.typheye.remote.RemoteDeviceActions.EXTRA_HOST_ID,
                         getIntent().getStringExtra(com.typheye.remote.RemoteDeviceActions.EXTRA_HOST_ID));
                 content.setArguments(args);
+            } else if (other) {
+                content = new OtherDeviceScanFragment();
             } else if (create) {
                 content = new CreateDeviceFragment();
             } else if (virtual) {

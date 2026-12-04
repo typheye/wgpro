@@ -59,7 +59,9 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 sh gradlew :app:assembleDebug --con
 先用 `rg` 定位调用方、布局和资源引用，再修改公共入口。不要为一个页面另造全局组件或复制一套账户/下载状态。
 
 - **Typheye Car / tCar 不属于 wgpro**：车机相关组件与逻辑已从本应用整体移除，独立维护在 `/home/typheye/Code/tcar/`（原 Android 工程包名 `com.typheye.tcarkit`）。禁止再把 `com.typheye.tcar` 包、车机 WiFi/登录/遥测/控制面板逻辑、`192.168.66.1`、`tcar:<SSID>` 设备记录或车机专用资源引入 wgpro。
-- “其他设备”标签页现在只承载远程桌面（`class='rdp'`）等 `type='other'` 设备；右上角 + 在该页只提供“远程桌面”。`AddDeviceActivity.MODE_OTHER` 与发现页已删除，不要恢复。
+- “其他设备”标签页承载远程桌面（`class='rdp'`）等 `type='other'` 设备；右上角 + 在该页提供“扫描其他设备”和“远程桌面”。
+  扫描页由 `AddDeviceActivity.MODE_OTHER` + `OtherDeviceScanFragment` 承载：**保留首次进入自动扫描、下拉刷新、空态的完整交互，但恒无扫描结果**（原扫描源是 tCar 车机，已迁出）。
+  该页禁止接回 tcar 常量/调用，也不要把空态文案改成“暂未开放”之类；只在确有通用发现能力时才接入真实结果。
 - 设备库 `class` 列与 `VERSION=3` 仍服务 `CLASS_RDP`，不得因移除车机而删列或降版本。`DeviceDatabase.onOpen` 每次幂等清理历史遗留的 `class='tcar'` / `id LIKE 'tcar:%'` 行；`tApplication.onCreate` 删除遗留的 `tcar_auth` / `tcar_settings` 偏好，备份规则已排除这两个文件。这类清理不升 DB 版本，避免旧包触发 `Can't downgrade database`。
 - `networkSecurityConfig` 指向通用的 `@xml/network_security_config`（保留 `base-config` 明文兼容，供内置浏览器加载 `http://` 网页），不再含车机 IP 白名单。
 
