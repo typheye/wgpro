@@ -1,7 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>  
-<set xmlns:android="http://schemas.android.com/apk/res/android" >  
-    <alpha  
-        android:duration="140"
-        android:fromAlpha="0.90"
-        android:toAlpha="1.0" />  
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 全应用 Activity 的进入动画（由 ActivityAnimation 引用）。
+     必须从 0.0 起：从 0.90 起等于没有动画，观感上和系统硬切一样。 -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in">
+    <alpha
+        android:duration="160"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
 </set>

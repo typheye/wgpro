@@ -96,6 +96,12 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 sh gradlew :app:assembleDebug --con
 - 系统栏入口是 `SystemBars`，二级页复用 `BaseSectionActivity`。业务页不要重新设置一套 `setDecorFitsSystemWindows`、导航栏颜色或 insets 监听器。
 - 使用 `systemBars()` 与 `displayCutout()`；不把 `mandatorySystemGestures()` 当底部高度，不硬编码 ROM 的系统栏尺寸。
 - 记录原始 padding 后叠加 inset，防止重复调用累加。底部安全区加在真正滚动内容上，按现有规则跳过 `ViewPager2`，不要给 Pager 本体补 padding。
+- **Activity 转场的根基是主题里的 `android:windowAnimationStyle`**：`Base.Theme.WGProAndroid` 必须保留 `@style/ActivityAnimation`。删掉它（或用 `SDK >= 34 → return` 之类的方式跳过设置），Android 14+ 会退回系统默认的右侧滑入硬切，全应用所有页面一起变味——`5a3a228` 就是这么把转场弄坏的。`configureActivityTransitions()` **不得**按 SDK 版本提前返回。
+- 首屏（SplashActivity）退场是**交叉淡出**：主界面从 `0.0` 淡入（`anim/splash_fade_in.xml`），Splash 用 `anim/preview_hold.xml` 在原地按住不动，两者叠加才是"淡出"。
+  - 转场动画由**被打开的页面**决定：`MainActivity` 的 `Theme.WGProAndroid.Main` 指定 `ActivityAnimation.SplashEnter`，并在 `onCreate` 调 `AppUtils.applyEnterFade(this)` 双保险。`overrideActivityTransition` 只对本 Activity 自己被打开/关闭生效，在 Splash 那边调用等于没写。
+  - 只给 Splash 加淡出永远看不到效果：新页面窗口不透明且盖在它上面，Splash 淡成什么样都被挡住。
+  - 不要用 `fade_in.xml`（`0.90 → 1.0`）当首屏进入动画，肉眼等于没有动画；也不要给 Splash 用 `fade_out.xml`（只到 `0.96`）。
+- 应用栏高度在首帧就必须是最终值：`page_tabs` 由 `primePageTabs(...)` 在 `onCreate` 预置，`bindPageTabs` 在 Fragment 视图未就绪时保留既有标签行，不得退回 `GONE`。否则应用栏会在首帧后突然长高一行（46dp），下方内容下移，看起来像导航栏「下沉一段」。
 - 同向嵌套 Pager 使用 `NestedScrollableHost`，不要用内部列表临时触摸监听替代。
 - 毛玻璃快照源使用有不透明底色的不滚动容器，不能直接用滚动 View，否则滚动后快照错位/消失。
 - 两列瀑布流 footer 必须 full-span；资源封面 4:3，标题 1 行、简介 2 行；详情页截图区域沿用固定 5 格和现有预览流程。

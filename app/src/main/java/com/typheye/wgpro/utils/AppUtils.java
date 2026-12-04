@@ -64,13 +64,28 @@ public class AppUtils {
     }
 
     public static void configureActivityTransitions(@NonNull Activity activity) {
-        // Android 14 起系统用 SurfaceControl 合成页面转场，并支持预测式返回。
-        // 自定义窗口动画会强制走旧的动画合成路径，反而更卡；这里在 14+ 交给系统处理。
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            return;
-        }
-        // 旧版本保留轻量淡入淡出+微位移，时长压短，避免"慢半拍"的感觉
+        // 窗口动画样式在主题里（Base.Theme.WGProAndroid → windowAnimationStyle），
+        // 这里再显式设一次做兜底：某些 ROM 上主题值会被厂商主题覆盖。
+        // 注意不要按 SDK 版本跳过——一旦跳过，Android 14+ 就退回系统默认的右侧滑入硬切。
         activity.getWindow().setWindowAnimations(R.style.ActivityAnimation);
+    }
+
+    /**
+     * 被打开页面自己的进入转场：由该 Activity 在 {@code onCreate} 里调用。
+     *
+     * <p>{@link Activity#overrideActivityTransition} 覆盖的是**本 Activity 自己**
+     * 被打开/关闭时的动画，所以在启动方（如 Splash）调用没有任何效果——这也是
+     * 「给 Splash 加淡出却看不到变化」的原因。</p>
+     *
+     * <p>首屏交叉淡出必须从这里入手：新页面从 {@code 0.0} 淡入，Splash 窗口在下面
+     * 保持不动，屏幕上的观感才是「Splash 淡出、主界面显影」。新页面窗口不透明，
+     * Splash 自己怎么淡都会被挡住。</p>
+     */
+    public static void applyEnterFade(@NonNull Activity activity) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN,
+                    R.anim.splash_fade_in, R.anim.preview_hold);
+        }
     }
 
     public static void applyMainWindowInsets(View appBar, View bottomNavigation) {

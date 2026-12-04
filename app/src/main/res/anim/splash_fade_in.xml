@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 首屏之后的页面进入动画：从全透明淡入，露出下面还亮着的 Splash 窗口，
+     两者叠加即为交叉淡出。
+     注意不能用 fade_in.xml：它从 0.90 起，肉眼分辨不出，看起来就是直接跳转。 -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_slow_in">
+    <alpha
+        android:duration="220"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>

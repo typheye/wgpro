@@ -156,6 +156,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 首屏交叉淡出：本页从全透明淡入，Splash 窗口在下面保持不动。
+        // 必须在启动方之外设置——overrideActivityTransition 只对「自己」被打开生效。
+        com.typheye.wgpro.utils.AppUtils.applyEnterFade(this);
         com.typheye.wgpro.utils.AppUtils.purgeDebugShortcuts(this);
         // 模拟设备：应用进程重启后，把上次残留的「运行中」清零（引擎是应用子进程，随进程结束）
         final com.typheye.wgpro.core.emu.VelaEmulatorManager emuManager =
@@ -236,6 +239,9 @@ public class MainActivity extends AppCompatActivity {
             int savedItemId = savedInstanceState.getInt(KEY_SELECTED_ITEM, R.id.nav_home);
             bottomNavigation.setSelectedItemId(savedItemId);
         }
+        // 首帧就把标签行高度定下来：否则要等 Fragment 视图创建后才变 VISIBLE，
+        // 应用栏会在首帧之后突然长高一行，看起来像导航栏"下沉一段"。
+        primePageTabs(navIdToPosition(bottomNavigation.getSelectedItemId()));
 
         bottomNavigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
@@ -1096,23 +1102,10 @@ public class MainActivity extends AppCompatActivity {
 
     /** 把当前页面的子标签挂到应用栏（首页：动态/应用/资源；设备：穿戴/其他设备）。 */
     private void bindPageTabs(int position) {
-        ViewPager2 innerPager = null;
-        String[] titles = null;
-        if (position == 0) {
-            Fragment home = fragmentAt(0);
-            if (home != null && home.getView() != null) {
-                innerPager = home.getView().findViewById(R.id.home_pager);
-                titles = HOME_TAB_TITLES;
-            }
-        } else if (position == 1) {
-            // 去掉「发现」页后设备页是 1（原来写的是 2，漏改会让设备页的子标签行绑不上而消失）
-            Fragment device = fragmentAt(1);
-            if (device != null && device.getView() != null) {
-                innerPager = device.getView().findViewById(R.id.device_pager);
-                titles = DEVICE_TAB_TITLES;
-            }
-        }
-        if (innerPager == null || titles == null || innerPager.getAdapter() == null) {
+        final String[] titles = position == 0 ? HOME_TAB_TITLES
+                : position == 1 ? DEVICE_TAB_TITLES : null;
+        if (titles == null) {
+            // 账户页没有子标签：这里才允许真正隐藏标签行
             if (pageTabsMediator != null) {
                 pageTabsMediator.detach();
                 pageTabsMediator = null;
@@ -1122,15 +1115,56 @@ public class MainActivity extends AppCompatActivity {
             findViewById(R.id.app_bar_layout).post(this::applyContentBarInsets);
             return;
         }
+        ViewPager2 innerPager = null;
+        if (position == 0) {
+            Fragment home = fragmentAt(0);
+            if (home != null && home.getView() != null) {
+                innerPager = home.getView().findViewById(R.id.home_pager);
+            }
+        } else {
+            // 去掉「发现」页后设备页是 1（原来写的是 2，漏改会让设备页的子标签行绑不上而消失）
+            Fragment device = fragmentAt(1);
+            if (device != null && device.getView() != null) {
+                innerPager = device.getView().findViewById(R.id.device_pager);
+            }
+        }
+        if (innerPager == null || innerPager.getAdapter() == null) {
+            // Fragment 视图还没就绪：保留 onCreate 预置的标签行，绝不退回 GONE。
+            // 退回 GONE 会让应用栏在首帧之后突然长高一行，看起来像导航栏"下沉一段"。
+            if (pageTabs.getVisibility() != View.VISIBLE) {
+                primePageTabs(position);
+                findViewById(R.id.app_bar_layout).post(this::applyContentBarInsets);
+            }
+            return;
+        }
         if (pageTabsMediator != null && boundTabsPager == innerPager) return;
         if (pageTabsMediator != null) pageTabsMediator.detach();
-        final String[] tabTitles = titles;
         pageTabs.setVisibility(View.VISIBLE);
         pageTabsMediator = new TabLayoutMediator(pageTabs, innerPager,
-                (tab, tabPosition) -> tab.setText(tabTitles[tabPosition]));
+                (tab, tabPosition) -> tab.setText(titles[tabPosition]));
         pageTabsMediator.attach();
         boundTabsPager = innerPager;
         pageTabs.post(this::applyContentBarInsets);
+    }
+
+    /**
+     * 首帧就按目标页预置标签行，让应用栏高度在第一帧就是最终值。
+     *
+     * <p>标签行原本要等 ViewPager2 里的 Fragment 视图创建后才由 {@link #bindPageTabs}
+     * 设为 VISIBLE；那一刻 AppBarLayout 会突然长高一行（46dp），下方内容随之下移，
+     * 表现为主界面初次加载时"导航栏下沉一段"。这里先放好占位标签，后续
+     * TabLayoutMediator 接管时只替换文字，可见性与高度都不再变化。</p>
+     */
+    private void primePageTabs(int position) {
+        String[] titles = position == 0 ? HOME_TAB_TITLES
+                : position == 1 ? DEVICE_TAB_TITLES : null;
+        if (titles == null) {
+            pageTabs.setVisibility(View.GONE);
+            return;
+        }
+        pageTabs.setVisibility(View.VISIBLE);
+        pageTabs.removeAllTabs();
+        for (String title : titles) pageTabs.addTab(pageTabs.newTab().setText(title));
     }
 
     /**

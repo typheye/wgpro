@@ -53,16 +53,20 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     void goMain(){
-        Intent intent = new Intent(SplashActivity.this, MainActivity.class);
-        startActivity(intent);
-        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
-        finish();
+        launch(MainActivity.class);
     }
 
     void goOOBE(){
-        Intent intent = new Intent(SplashActivity.this, OobeActivity.class);
-        startActivity(intent);
-        overridePendingTransition(R.anim.fade_in, R.anim.fade_out);
+        launch(OobeActivity.class);
+    }
+
+    /**
+     * 首屏退场交给目标页自己的 windowAnimationStyle 决定：
+     * 主界面从全透明淡入、Splash 窗口在下面按住不动，合成交叉淡出。
+     * 想在 Splash 这边加淡出是无效的——它会被不透明的新窗口整个挡住。
+     */
+    private void launch(Class<?> target) {
+        startActivity(new Intent(SplashActivity.this, target));
         finish();
     }
 

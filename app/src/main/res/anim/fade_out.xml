@@ -1,8 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>  
-<set xmlns:android="http://schemas.android.com/apk/res/android" >  
-    <alpha  
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 全应用 Activity 的退出动画（由 ActivityAnimation 引用）。
+     必须降到 0.0：只降到 0.96 时退出完全看不出来，新页面会像"硬切"上来。 -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/fast_out_linear_in">
+    <alpha
         android:duration="140"
-        android:fromAlpha="1.0"  
-        android:toAlpha="0.96" />
-<!--duration：动画持续的时间；fromAlpha:开始时的透明度；toAlpha：结束时的透明度； -->  
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0" />
 </set>
