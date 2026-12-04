@@ -20,8 +20,8 @@ android {
         applicationId = "com.typheye.wgpro"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2611200
-        versionName = "3.26.12.Alpha1"
+        versionCode = 2612040
+        versionName = "3.26.12.Alpha2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
