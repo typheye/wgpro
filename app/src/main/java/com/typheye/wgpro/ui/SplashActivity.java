@@ -1,38 +1,20 @@
-// SplashActivity.java
-package com.typheye.wgpro.ui; // 替换为你的包名
+package com.typheye.wgpro.ui;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.content.Intent;
-import android.widget.Button;
 import android.view.View;
 import android.view.animation.AnimationUtils;
 
-import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
-import com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder;
 import com.typheye.wgpro.R;
-import com.typheye.wgpro.ui.function.WebActivity;
 import com.typheye.wgpro.ui.main.MainActivity;
 import com.typheye.wgpro.ui.oobe.OobeActivity;
 import com.typheye.wgpro.utils.AppUtils;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {
-    private static final long SPLASH_DELAY = 420;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -51,17 +33,23 @@ public class SplashActivity extends AppCompatActivity {
                 .setDuration(300)
                 .setInterpolator(AnimationUtils.loadInterpolator(this,
                         android.R.interpolator.fast_out_slow_in))
+                .withEndAction(this::goToMain)
                 .start();
-
-        new Handler(Looper.getMainLooper()).postDelayed(this::goToMain, SPLASH_DELAY);
     }
 
     private void goToMain() {
+        if (isFinishing() || isDestroyed()) return;
         if (AppUtils.getAppInit(this)) {
             goMain();
         } else {
             goOOBE();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        findViewById(R.id.iv_logo).animate().cancel();
+        super.onDestroy();
     }
 
     void goMain(){

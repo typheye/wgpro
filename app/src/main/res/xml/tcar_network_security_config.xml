@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Core host IP 由 192.168.66.1/test 动态返回，无法用固定 domain 白名单覆盖。
-     tCar 的发现页、登录、遥测与 MJPEG 使用局域网明文 HTTP；应用其余接口保持 HTTPS。 -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">192.168.66.1</domain>
-    </domain-config>
-</network-security-config>

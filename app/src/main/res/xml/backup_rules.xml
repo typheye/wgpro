@@ -8,6 +8,10 @@
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="account_secure_prefs.xml"/>
+    <exclude domain="sharedpref" path="remote_hosts_secure.xml"/>
+    <!-- 已下线的车机功能遗留凭据，禁止进入备份 -->
+    <exclude domain="sharedpref" path="tcar_auth.xml"/>
+    <exclude domain="sharedpref" path="tcar_settings.xml"/>
     <!--
    <include domain="sharedpref" path="."/>
    <exclude domain="sharedpref" path="device.xml"/>

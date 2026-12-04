@@ -5,7 +5,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Matrix;
-import android.graphics.Rect;
+import android.graphics.Path;
 import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.os.Build;
@@ -17,6 +17,8 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 
 import com.typheye.wgpro.R;
 
@@ -58,6 +60,9 @@ public final class BarBlurController {
     private final Activity activity;
     private final List<ImageView> backdrops = new ArrayList<>();
     private final Matrix matrix = new Matrix();
+    private final Path captureBands = new Path();
+    private final int[] sourceLocation = new int[2];
+    private final int[] backdropLocation = new int[2];
     private View snapshotSource;
 
     @Nullable
@@ -68,6 +73,8 @@ public final class BarBlurController {
     private RenderEffect blurEffect;
     private boolean updateScheduled;
     private boolean attached;
+    private boolean active = true;
+    private boolean disposed;
     private boolean prefEnabled = true;
     private int blurRadiusPx;
     private long lastDrawNanos;
@@ -89,6 +96,18 @@ public final class BarBlurController {
     private final View.OnLayoutChangeListener layoutListener =
             (v, l, t, r, b, ol, ot, or, ob) -> scheduleUpdate();
 
+    private final View.OnAttachStateChangeListener sourceAttachmentListener =
+            new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View view) {
+                    view.getViewTreeObserver().removeOnScrollChangedListener(scrollListener);
+                    view.getViewTreeObserver().addOnScrollChangedListener(scrollListener);
+                    scheduleUpdate();
+                }
+                @Override public void onViewDetachedFromWindow(View view) {
+                    cancelUpdate();
+                }
+            };
+
     private BarBlurController(@NonNull Activity activity, @NonNull View snapshotSource) {
         this.activity = activity;
         this.snapshotSource = snapshotSource;
@@ -103,7 +122,7 @@ public final class BarBlurController {
                                             @NonNull ImageView... backdrops) {
         BarBlurController controller = new BarBlurController(activity, snapshotSource);
         for (ImageView backdrop : backdrops) {
-            if (backdrop != null) controller.backdrops.add(backdrop);
+            if (backdrop != null) controller.addBackdrop(backdrop);
         }
         controller.attach();
         return controller;
@@ -111,9 +130,11 @@ public final class BarBlurController {
 
     /** 追加一个快照层（与已有层共用同一份快照，供页面底栏使用）。 */
     public void addBackdrop(@NonNull ImageView backdrop) {
-        if (backdrops.contains(backdrop)) return;
+        if (disposed || backdrops.contains(backdrop)) return;
         backdrops.add(backdrop);
-        if (!attached || blurEffect == null) return;
+        backdrop.addOnLayoutChangeListener(layoutListener);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !attached || blurEffect == null) return;
+        backdrop.setImageBitmap(snapshot);
         backdrop.setRenderEffect(blurEffect);
         backdrop.setVisibility(prefEnabled ? View.VISIBLE : View.GONE);
         scheduleUpdate();
@@ -121,25 +142,26 @@ public final class BarBlurController {
 
     /** 切换快照源（例如从页面容器换成滚动内容，避免把底栏快照层画进快照里）。 */
     public void rebindSource(@NonNull View source) {
-        if (source == snapshotSource) return;
+        if (disposed || source == snapshotSource) return;
         if (attached) {
             snapshotSource.getViewTreeObserver().removeOnScrollChangedListener(scrollListener);
             snapshotSource.removeOnLayoutChangeListener(layoutListener);
+            snapshotSource.removeOnAttachStateChangeListener(sourceAttachmentListener);
         }
         snapshotSource = source;
         if (snapshot != null) {
-            // 先解除各快照层对旧位图的引用，再回收；否则 ImageView 仍持有已回收的
-            // BitmapDrawable，下一帧绘制就会抛 "Canvas: trying to use a recycled bitmap"。
+            // 先解除快照层对旧位图的引用，下一帧再绑定新快照。
             for (ImageView backdrop : backdrops) {
                 backdrop.setImageDrawable(null);
             }
-            snapshot.recycle();
+            // RenderThread 可能仍持有上一帧；解除引用后交给 GC，避免使用已回收位图。
             snapshot = null;
             snapshotCanvas = null;
         }
         if (attached) {
             source.getViewTreeObserver().addOnScrollChangedListener(scrollListener);
             source.addOnLayoutChangeListener(layoutListener);
+            source.addOnAttachStateChangeListener(sourceAttachmentListener);
             scheduleUpdate();
         }
     }
@@ -177,10 +199,12 @@ public final class BarBlurController {
      * 关闭模糊时用与 App 背景一致的不透明底色（surface_primary），而不是半透明。
      */
     public static void registerBar(@NonNull Context context, @NonNull View bar) {
+        boolean registered = false;
         for (WeakReference<View> reference : BARS) {
             if (reference.get() == null) BARS.remove(reference);
+            else if (reference.get() == bar) registered = true;
         }
-        BARS.add(new WeakReference<>(bar));
+        if (!registered) BARS.add(new WeakReference<>(bar));
         applyBarBackground(context, bar);
     }
 
@@ -206,10 +230,6 @@ public final class BarBlurController {
 
     private void attach() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
-        if (snapshotSource.getWidth() == 0 || snapshotSource.getHeight() == 0) {
-            snapshotSource.post(this::attach);
-            return;
-        }
         float radius = BLUR_RADIUS_DP * activity.getResources().getDisplayMetrics().density;
         blurRadiusPx = Math.round(radius);
         blurEffect = RenderEffect.createBlurEffect(radius, radius,
@@ -223,7 +243,65 @@ public final class BarBlurController {
         LIVE.add(new WeakReference<>(this));
         snapshotSource.getViewTreeObserver().addOnScrollChangedListener(scrollListener);
         snapshotSource.addOnLayoutChangeListener(layoutListener);
+        snapshotSource.addOnAttachStateChangeListener(sourceAttachmentListener);
+        if (activity instanceof LifecycleOwner) {
+            LifecycleOwner owner = (LifecycleOwner) activity;
+            active = owner.getLifecycle().getCurrentState().isAtLeast(
+                    androidx.lifecycle.Lifecycle.State.STARTED);
+            owner.getLifecycle().addObserver(new DefaultLifecycleObserver() {
+                @Override public void onStart(@NonNull LifecycleOwner owner) {
+                    active = true;
+                    scheduleUpdate();
+                }
+                @Override public void onResume(@NonNull LifecycleOwner owner) {
+                    // onStart 时窗口可能尚未显示；等本轮生命周期结束再请求最终快照。
+                    snapshotSource.post(BarBlurController.this::scheduleUpdate);
+                }
+                @Override public void onStop(@NonNull LifecycleOwner owner) {
+                    active = false;
+                    cancelUpdate();
+                }
+                @Override public void onDestroy(@NonNull LifecycleOwner owner) {
+                    dispose();
+                    owner.getLifecycle().removeObserver(this);
+                }
+            });
+        }
         activity.getWindow().getDecorView().post(this::scheduleUpdate);
+    }
+
+    private void cancelUpdate() {
+        choreographer.removeFrameCallback(frameCallback);
+        updateScheduled = false;
+    }
+
+    private void dispose() {
+        disposed = true;
+        attached = false;
+        cancelUpdate();
+        snapshotSource.getViewTreeObserver().removeOnScrollChangedListener(scrollListener);
+        snapshotSource.removeOnLayoutChangeListener(layoutListener);
+        snapshotSource.removeOnAttachStateChangeListener(sourceAttachmentListener);
+        for (ImageView backdrop : backdrops) {
+            backdrop.removeOnLayoutChangeListener(layoutListener);
+            backdrop.setImageDrawable(null);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) backdrop.setRenderEffect(null);
+        }
+        backdrops.clear();
+        snapshot = null;
+        snapshotCanvas = null;
+        for (WeakReference<BarBlurController> reference : LIVE) {
+            if (reference.get() == null || reference.get() == this) LIVE.remove(reference);
+        }
+    }
+
+    private boolean canDraw() {
+        if (!attached || !active || !prefEnabled || !snapshotSource.isShown()
+                || !snapshotSource.isAttachedToWindow()) return false;
+        for (ImageView backdrop : backdrops) {
+            if (backdrop.isShown() && backdrop.getWidth() > 0 && backdrop.getHeight() > 0) return true;
+        }
+        return false;
     }
 
     /** 实时开关：隐藏/显示快照层，重新开启时立即刷新一帧。 */
@@ -234,18 +312,19 @@ public final class BarBlurController {
             backdrop.setVisibility(enabled ? View.VISIBLE : View.GONE);
         }
         if (enabled) scheduleUpdate();
+        else cancelUpdate();
     }
 
     /** 内容滚动/布局变化后按帧刷新快照（滚动时 ~60fps，停下后自动停止）。 */
     public void scheduleUpdate() {
-        if (!attached || !prefEnabled || updateScheduled) return;
+        if (!canDraw() || updateScheduled) return;
         updateScheduled = true;
         choreographer.postFrameCallback(frameCallback);
     }
 
     private void updateNow() {
         updateScheduled = false;
-        if (!attached || !prefEnabled) return;
+        if (!canDraw()) return;
         long now = System.nanoTime();
         if (now - lastDrawNanos < MIN_DRAW_INTERVAL_NANOS) {
             // 排到下一帧再试：既限流又保证停手时最终状态一定会绘制
@@ -262,7 +341,6 @@ public final class BarBlurController {
         int snapshotHeight = Math.max(1, Math.round(height * SNAPSHOT_SCALE));
         if (snapshot == null || snapshot.getWidth() != snapshotWidth
                 || snapshot.getHeight() != snapshotHeight) {
-            if (snapshot != null) snapshot.recycle();
             snapshot = Bitmap.createBitmap(snapshotWidth, snapshotHeight, Bitmap.Config.ARGB_8888);
             snapshotCanvas = new Canvas(snapshot);
             for (ImageView backdrop : backdrops) {
@@ -274,29 +352,24 @@ public final class BarBlurController {
         // 背景在 Fragment 根视图上），不擦除的话历史帧会一层层叠加，滚动后留下拖影/残影。
         snapshot.eraseColor(0);
 
-        int[] sourceLocation = new int[2];
-        int[] backdropLocation = new int[2];
         snapshotSource.getLocationInWindow(sourceLocation);
 
         // 只软绘各快照层覆盖的那几条 + 模糊半径：每帧绘制整页是列表滚动卡顿的主因。
         snapshotCanvas.save();
         snapshotCanvas.scale(SNAPSHOT_SCALE, SNAPSHOT_SCALE);
-        Rect clip = null;
+        captureBands.rewind();
         for (ImageView backdrop : backdrops) {
+            if (!backdrop.isShown() || backdrop.getWidth() <= 0 || backdrop.getHeight() <= 0) continue;
             backdrop.getLocationInWindow(backdropLocation);
             int left = backdropLocation[0] - sourceLocation[0];
             int top = backdropLocation[1] - sourceLocation[1];
             int right = left + backdrop.getWidth();
             int bottom = top + backdrop.getHeight();
-            Rect band = new Rect(left - blurRadiusPx, top - blurRadiusPx,
-                    right + blurRadiusPx, bottom + blurRadiusPx);
-            if (clip == null) {
-                clip = band;
-            } else {
-                clip.union(band);
-            }
+            // 保留独立栏位；Rect.union 会把顶栏与底栏之间的整页重新包含进去。
+            captureBands.addRect(left - blurRadiusPx, top - blurRadiusPx,
+                    right + blurRadiusPx, bottom + blurRadiusPx, Path.Direction.CW);
         }
-        if (clip != null) snapshotCanvas.clipRect(clip);
+        snapshotCanvas.clipPath(captureBands);
         try {
             snapshotSource.draw(snapshotCanvas);
         } catch (Exception exception) {

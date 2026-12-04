@@ -4,12 +4,12 @@ import android.os.Bundle;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.typheye.wgpro.R;
 import com.typheye.wgpro.utils.AppUtils;
+import com.typheye.wgpro.utils.SystemBars;
 
 /**
  * 模拟设备页：纯全屏承载 {@link VirtualDeviceFragment}。
@@ -21,8 +21,8 @@ public class VirtualDeviceActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        AppUtils.useScreenCutArea(getWindow(), this);
         super.onCreate(savedInstanceState);
+        AppUtils.useScreenCutArea(getWindow(), this);
         setContentView(R.layout.activity_virtual_device);
         // 金刚键适配：无应用栏的全屏模拟设备页，三键 + 前台全屏时直接隐藏系统导航栏
         com.typheye.wgpro.utils.AppBarBlur.hideNavBarInFullscreen(this);
@@ -45,11 +45,25 @@ public class VirtualDeviceActivity extends AppCompatActivity {
 
     /** 只隐藏状态栏，底部导航条保持原样（同 PreviewActivity）。 */
     private void hideStatusBar() {
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        SystemBars.enableEdgeToEdge(this);
+        // 本页固定黑底，系统栏前景也按深色页面处理，不能继承浅色主题的黑色图标。
+        SystemBars.setLightSystemBars(getWindow(), false);
         WindowInsetsControllerCompat controller =
-                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         controller.setSystemBarsBehavior(
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         controller.hide(WindowInsetsCompat.Type.statusBars());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        hideStatusBar();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideStatusBar();
     }
 }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+* Copyright 2024 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+
+ Original otodone setting: Icons.Filled.ContentPasteGo.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M5.0,5.0 h2.0 v3.0 h10.0 V5.0 h2.0 v6.0 h2.0 V5.0 c0.0,-1.1,-0.9,-2.0,-2.0,-2.0 h-4.18 C14.4,1.84,13.3,1.0,12.0,1.0 S9.6,1.84,9.18,3.0 H5.0 C3.9,3.0,3.0,3.9,3.0,5.0 v14.0 c0.0,1.1,0.9,2.0,2.0,2.0 h5.0 v-2.0 H5.0 V5.0 Z M12.0,3.0 c0.55,0.0,1.0,0.45,1.0,1.0 s-0.45,1.0,-1.0,1.0 s-1.0,-0.45,-1.0,-1.0 S11.45,3.0,12.0,3.0 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M18.01,13.0 l-1.42,1.41 l1.58,1.58 l-6.17,0.0 l0.0,2.0 l6.17,0.0 l-1.58,1.59 l1.42,1.41 l3.99,-4.0 Z" />
+</vector>

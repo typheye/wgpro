@@ -86,9 +86,13 @@ public final class AppBarBlur {
     public static void offsetRefreshIndicator(@NonNull SwipeRefreshLayout refresh, int top) {
         Integer applied = REFRESH_OFFSETS.get(refresh);
         if (applied != null && applied == top) return;
+        // AndroidX 在 setProgressViewOffset 内会 reset() 并清掉 mRefreshing。
+        // 首屏自动刷新可能先于应用栏/标签行完成布局，校准位置不能把正在加载的圆圈关掉。
+        boolean refreshing = refresh.isRefreshing();
         refresh.setProgressViewOffset(true, top, top + Math.round(
                 64f * refresh.getResources().getDisplayMetrics().density));
         REFRESH_OFFSETS.put(refresh, top);
+        if (refreshing) refresh.setRefreshing(true);
     }
 
     /** 递归给内容里所有下拉刷新控件设置指示器位置。 */
@@ -185,7 +189,7 @@ public final class AppBarBlur {
         BarBlurController.registerBar(context, scrim);
         // 单独建一份"整屏内容根"的快照：页面自己的快照源（如用户详情的 detail_pager）可能
         // 根本延伸不到导航条那一条，映射过去是空白 → 表现成"纯色撞色"。
-        BarBlurController.install(activity, root, backdrop);
+        BarBlurController controller = BarBlurController.install(activity, root, backdrop);
 
         // 「页面已有底栏」一旦成立就是永久的（底栏不会中途消失），缓存下来省掉每次布局的遍历
         final boolean[] hasBottomBar = {false};
@@ -212,6 +216,7 @@ public final class AppBarBlur {
             placeNavStrip(strip, gravity, size);
             boolean show = size > 0 && !hasBottomBar[0];
             strip.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) controller.scheduleUpdate();
         };
 
         // insets 变化（进出小窗 / 三键↔手势切换 / 导航条隐藏）与布局稳定都走这里

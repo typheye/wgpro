@@ -18,13 +18,8 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
      * 非 Xiaomi 的已配对真机（历史上并入穿戴设备页）继续留在穿戴设备页，不迁入这一类。</p>
      */
     public static final String TYPE_OTHER = "other";
-    /**
-     * 设备库 {@code class} 列里 Typheye Car 车机的标识。
-     *
-     * <p>车机与其他设备共用 {@code type='other'}，靠 {@code class='tcar'} 区分，
-     * 避免为每一种「其他设备」新增一个 type。</p>
-     */
-    public static final String CLASS_TCAR = "tcar";
+    /** 设备库 {@code class} 列里远程桌面设备的标识；其他设备共用 {@code type='other'}。 */
+    public static final String CLASS_RDP = "rdp";
     private static final int VERSION = 3;
 
     public DeviceDatabase(Context c) {
@@ -54,6 +49,9 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
     @Override
     public void onOpen(SQLiteDatabase db) {
         super.onOpen(db);
+        // 车机功能已移除：清理历史遗留的设备记录。放在 onOpen 而非升版本号，
+        // 避免旧包覆盖新数据库时触发 "Can't downgrade database"。
+        db.execSQL("DELETE FROM devices WHERE class='tcar' OR id LIKE 'tcar:%'");
         db.execSQL("UPDATE devices SET version='UnKnown Version' "
                 + "WHERE version IS NULL OR TRIM(version)='' "
                 + "OR version IN ('HyperOS 2.0','Unknow Version','Unknown Version')");
@@ -81,10 +79,10 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
     }
 
     /**
-     * 带 {@code class} 的插入/更新（Typheye Car 用）。
+     * 带 {@code class} 的插入/更新（远程桌面用）。
      *
      * <p>与 {@link #upsert} 不同：同一个 id 已存在时更新显示名/类型/class/连接状态，
-     * 不覆盖用户改过的备注与创建时间，方便重新扫描后刷新车机记录。</p>
+     * 不覆盖用户改过的备注与创建时间，方便编辑后刷新设备记录。</p>
      */
     public void upsertWithClass(String id, String model, String type, String cls, boolean connected) {
         long now = System.currentTimeMillis();
@@ -141,7 +139,7 @@ public final class DeviceDatabase extends SQLiteOpenHelper {
                 "type=? AND connected<>0", new String[]{type});
     }
 
-    /** 进程重启后把某一类设备（例如 class='tcar'）的遗留连接状态清零。 */
+    /** 进程重启后把某一类设备（例如 class='rdp'）的遗留连接状态清零。 */
     public int markClassConnectedOffline(String cls) {
         long now = System.currentTimeMillis();
         ContentValues values = new ContentValues();

@@ -58,12 +58,10 @@ JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 sh gradlew :app:assembleDebug --con
 
 先用 `rg` 定位调用方、布局和资源引用，再修改公共入口。不要为一个页面另造全局组件或复制一套账户/下载状态。
 
-- Typheye Car 的 `192.168.66.1/test` 只是发现入口；必须从 `/test` 返回的 `devices[]` 中选择在线 `Core host` 的实际 `ip`，后续登录、遥测和视频流使用该 IP。不能把 `192.168.66.1` 当固定 Core host。
-- “添加其他设备”是包含 Typheye Car 在内的所有其他设备统一入口；扫描页的权限、加载、连接、登录、错误和空态文案必须统一称呼“其他设备/设备”，不得把扫描页整体写成“车机”。只有识别出具体类型后才显示 `Typheye Car`。
-- 添加其他设备页必须在渲染前过滤设备库中已存在的 `tcar:<SSID>`，已添加设备不能继续显示为“可添加”。
-- Typheye Car 添加流程固定为：连接 WiFi 确认 → 不可取消但保留底部“取消”的圆形进度（正在连接 WLAN）→ “登录凭据”卡片 → 再次显示同一进度（正在连接）→ 成功返回设备列表/失败弹窗。空态不参与该流程。
-- 已添加车机再次进入车况页前，先自动连接并验证保存的登录凭据；凭据有效直接接管现有网络进入车况页，不展示内部登录页。仅权限/凭据异常时才弹出“登录凭据”供修改，验证成功后继续。
-- Typheye Car 设备详情固定提供“进入车况页面 / 访问控制面板 / 显示更多操作”，不再提供“修改登录凭据”入口；保存凭据错误时由进入车况页前的自动校验直接弹出“登录凭据”。“访问控制面板”先确认连接车机 WiFi，连接成功后用内置浏览器打开 `http://192.168.66.1`，返回时释放车机网络。“设备管理”只包含“修改备注 / 移除设备”，不得再暴露“清除 WiFi 凭据”。移除设备时可在内部清理保存的登录与 WiFi 凭据。
+- **Typheye Car / tCar 不属于 wgpro**：车机相关组件与逻辑已从本应用整体移除，独立维护在 `/home/typheye/Code/tcar/`（原 Android 工程包名 `com.typheye.tcarkit`）。禁止再把 `com.typheye.tcar` 包、车机 WiFi/登录/遥测/控制面板逻辑、`192.168.66.1`、`tcar:<SSID>` 设备记录或车机专用资源引入 wgpro。
+- “其他设备”标签页现在只承载远程桌面（`class='rdp'`）等 `type='other'` 设备；右上角 + 在该页只提供“远程桌面”。`AddDeviceActivity.MODE_OTHER` 与发现页已删除，不要恢复。
+- 设备库 `class` 列与 `VERSION=3` 仍服务 `CLASS_RDP`，不得因移除车机而删列或降版本。`DeviceDatabase.onOpen` 每次幂等清理历史遗留的 `class='tcar'` / `id LIKE 'tcar:%'` 行；`tApplication.onCreate` 删除遗留的 `tcar_auth` / `tcar_settings` 偏好，备份规则已排除这两个文件。这类清理不升 DB 版本，避免旧包触发 `Can't downgrade database`。
+- `networkSecurityConfig` 指向通用的 `@xml/network_security_config`（保留 `base-config` 明文兼容，供内置浏览器加载 `http://` 网页），不再含车机 IP 白名单。
 
 ## 4. UI 必守约定
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 内置浏览器等网页入口仍可能加载 http:// 资源，保留明文兼容；
+     业务接口统一使用 HTTPS。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

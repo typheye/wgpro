@@ -16,14 +16,11 @@
     <color name="surface_elevated">#FF1C1C1C</color>
     <color name="profile_detail_sheet">@color/surface_page</color>
     <color name="profile_card_pressed">@color/monet_surface_container_high</color>
-    <color name="profile_button_transparent">#66FFFFFF</color>
     <color name="profile_loading_overlay">#E6101417</color>
     <color name="outline_soft">@color/monet_outline_variant</color>
     <color name="text_primary">@color/monet_on_surface</color>
     <color name="text_secondary">@color/monet_on_surface_variant</color>
     <color name="text_tertiary">@color/monet_outline</color>
-    <!-- 抽屉拖拽小横条：半透明，避免看起来像一块不透明的亮色块 -->
-    <color name="sheet_handle">#59FFFFFF</color>
     <color name="status_success">#FF54D2B0</color>
     <color name="status_success_soft">#FF173B34</color>
     <color name="status_warning">#FFF0AE5D</color>

@@ -72,7 +72,7 @@ final class DeviceEngine implements InterconnectLogic.MessageSender {
         nodeApi = Wearable.getNodeApi(context);
         authApi = Wearable.getAuthApi(context);
         messageApi = Wearable.getMessageApi(context);
-        // 兼容镜像：InterconnectLogic 与 JSKit 仍在读 MainActivity 的静态字段
+        // 兼容镜像：InterconnectLogic 仍在读 MainActivity 的静态字段
         MainActivity.nodeApi = nodeApi;
         MainActivity.authApi = authApi;
         MainActivity.messageApi = messageApi;

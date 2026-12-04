@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.Environment;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
@@ -23,6 +22,9 @@ public class tApplication extends Application {
     public void onCreate() {
         super.onCreate();
         instance = this;
+        // 车机功能已从本应用移除：删除历史遗留的凭据偏好（幂等，文件不存在时无副作用）。
+        deleteSharedPreferences("tcar_auth");
+        deleteSharedPreferences("tcar_settings");
         migrateDynamicColorPreference();
         // Android 12+ 跟随系统壁纸取色（莫奈）；主题属性仍保留静态色作为低版本回退。
         // 这里**不能**在注册时就读开关：DynamicColors 注册的是一次性的 ActivityLifecycleCallbacks，
@@ -68,8 +70,6 @@ public class tApplication extends Application {
         com.typheye.wgpro.core.download.DownloadManager.get().init(this);
         trackForegroundState();
 
-        // 确保日志目录存在
-        ensureLogDirectory();
     }
 
     /** 跟踪整个应用的前台/后台状态（用于判断后台连接是否被系统掐断）。 */
@@ -112,20 +112,6 @@ public class tApplication extends Application {
         Thread.setDefaultUncaughtExceptionHandler(crashHandler);
     }
 
-    private void ensureLogDirectory() {
-        try {
-            File logDir = getExternalLogDir();
-            if (!logDir.exists()) {
-                // ✅ 修复：检查 mkdirs() 返回值
-                boolean created = logDir.mkdirs();
-                if (!created) {
-                    Log.e("tApplication", "Failed to create log directory: " + logDir.getAbsolutePath());
-                }
-            }
-        } catch (Exception e) {
-            Log.e("tApplication", "Failed to create log directory", e);
-        }
-    }
     /** 「动态取色」（莫奈）开关的 SharedPreferences key，默认开启。 */
     public static final String PREF_DYNAMIC_COLOR = "theme_dynamic_color";
     private static final String PREF_DYNAMIC_COLOR_SCHEMA = "theme_dynamic_color_schema";
@@ -193,7 +179,7 @@ public class tApplication extends Application {
         preferences.edit()
                 .putBoolean(PREF_DYNAMIC_COLOR, displayedSwitchState)
                 .putInt(PREF_DYNAMIC_COLOR_SCHEMA, DYNAMIC_COLOR_SCHEMA_VERSION)
-                .commit();
+                .apply();
     }
 
     /** 当前是否启用动态取色。 */

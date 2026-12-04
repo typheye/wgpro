@@ -42,13 +42,15 @@ public class AppUtils {
     /** 服务端应用配置（公告 / 新版本信息）地址。 */
     private static final String UPDATE_CONFIG_URL =
             "https://service.typheye.cn/app/com.typheye.wgpro/config-app.json";
-    // 在类中添加 OkHttp 客户端（建议在初始化时创建单例）
-    private static final OkHttpClient okHttpClient = new OkHttpClient.Builder()
-            .addInterceptor(TestHandler.networkLogger())
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .writeTimeout(15, TimeUnit.SECONDS)
-            .build();
+    /** 系统栏/转场会在冷启动最早阶段使用本类，网络客户端等真正检查更新时再初始化。 */
+    private static final class UpdateClient {
+        static final OkHttpClient INSTANCE = new OkHttpClient.Builder()
+                .addInterceptor(TestHandler.networkLogger())
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(15, TimeUnit.SECONDS)
+                .writeTimeout(15, TimeUnit.SECONDS)
+                .build();
+    }
 
     /**
      * 使内容可绘制到屏幕挖孔区域（刘海/打孔屏），并确保背景颜色一致
@@ -135,7 +137,7 @@ public class AppUtils {
      * 只删指向 Debug/Test 页或 id 里带 debug 的项，正常功能快捷方式不动。
      */
     public static void purgeDebugShortcuts(Context context) {
-        if (context == null) return;
+        if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return;
         boolean debuggable = (context.getApplicationInfo().flags
                 & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         if (debuggable) return;
@@ -356,7 +358,7 @@ public class AppUtils {
                 .addHeader("User-Agent", "WGPro/Android " + BuildConfig.VERSION_NAME)
                 .build();
 
-        try (Response response = okHttpClient.newCall(request).execute()) {
+        try (Response response = UpdateClient.INSTANCE.newCall(request).execute()) {
             if (!response.isSuccessful()) {
                 throw new IOException("Unexpected code " + response);
             }

@@ -24,28 +24,28 @@ import com.typheye.wgpro.utils.AppUtils;
  * 添加设备（**统一入口**）：按 {@link #EXTRA_MODE} 挂不同 Fragment。
  *
  * <ul>
+ *   <li>{@link #MODE_REMOTE} → 远程桌面连接资料 Fragment。</li>
  *   <li>{@link #MODE_WEARABLE} → {@link DeviceDiscoverFragment}：附近设备（扫描/发现真机）</li>
- *   <li>{@link #MODE_OTHER} → {@link OtherDeviceDiscoverFragment}：从设备页「其他设备」标签进入，
- *       结构与附近设备页一致，添加的设备落库为 {@code type='other'}。</li>
  *   <li>{@link #MODE_VIRTUAL} → {@link VirtualDeviceListFragment}：**旧**模拟设备机型列表
  *       （拉云端 {@code vela_devices}）。上一个内测版还在用，**保留不动**。</li>
  *   <li>{@link #MODE_CREATE} → {@link CreateDeviceFragment}：**新**创建设备页，
  *       列表保持为空、不依赖云端机型，设备定义来自「从本地导入」的包 {@code config.json}。</li>
  * </ul>
  *
- * <p>应用栏毛玻璃在这里统一装：{@code content} 直接给"承载 Fragment 的容器"，
+ * <p>应用栏毛玻璃在这里统一装：{@code content} 使用承载 Fragment 的不透明固定容器，
  * {@link AppBarBlur#install} 会递归给里面第一个滚动视图补顶部留白、并把下拉刷新圈压到应用栏下方。</p>
  */
 public class AddDeviceActivity extends AppCompatActivity {
 
     public static final String EXTRA_MODE = "mode";
     public static final String MODE_WEARABLE = "wearable";
-    /** 其他设备：与附近设备页同构，添加后写入 {@code type='other'}。 */
-    public static final String MODE_OTHER = "other";
     /** 旧：云端机型列表（内测版在用，勿删）。 */
     public static final String MODE_VIRTUAL = "virtual";
     /** 新：列表保持为空的创建设备页。 */
     public static final String MODE_CREATE = "create";
+
+    /** 远程桌面连接资料：复用本页应用栏和系统栏。 */
+    public static final String MODE_REMOTE = "remote";
 
     private boolean virtualMode;
     /**
@@ -74,22 +74,32 @@ public class AddDeviceActivity extends AppCompatActivity {
         final String mode = modeOf(getIntent());
         final boolean virtual = MODE_VIRTUAL.equals(mode);
         final boolean create = MODE_CREATE.equals(mode);
-        final boolean other = MODE_OTHER.equals(mode);
+        final boolean remote = MODE_REMOTE.equals(mode);
         // 两种"创建设备"都要显示「从本地导入」菜单
         virtualMode = virtual || create;
         Toolbar toolbar = findViewById(R.id.add_device_toolbar);
         setSupportActionBar(toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
-        toolbar.setTitle(other ? "添加其他设备"
+        toolbar.setTitle(remote ? (getIntent().hasExtra(com.typheye.remote.RemoteDeviceActions.EXTRA_HOST_ID)
+                ? "编辑设备信息" : "添加远程桌面")
                 : (virtual || create) ? "创建设备" : "添加设备");
 
-        AppBarBlur.install(this, findViewById(R.id.app_bar_layout),
-                findViewById(R.id.add_device_fragment_host));
-
+        final android.view.View appBar = findViewById(R.id.app_bar_layout);
+        final android.view.View snapshotSource = findViewById(R.id.add_device_content_host);
+        // 所有模式都在 onCreate 中完成装配、标记 inset 已接管，不能等 Fragment
+        // 创建 View 后才安装，否则 onStart 的全局兜底会给整页再补一次顶部留白。
+        // 快照取有不透明底色的固定容器；滚动留白由公共工具递归处理。
+        AppBarBlur.install(this, appBar, snapshotSource);
+        AppUtils.applyScrollBottomInsets(getSupportFragmentManager(),
+                R.id.add_device_fragment_host);
         if (state == null) {
             final Fragment content;
-            if (other) {
-                content = new OtherDeviceDiscoverFragment();
+            if (remote) {
+                content = new com.typheye.remote.RemoteHostEditorFragment();
+                Bundle args = new Bundle();
+                args.putString(com.typheye.remote.RemoteDeviceActions.EXTRA_HOST_ID,
+                        getIntent().getStringExtra(com.typheye.remote.RemoteDeviceActions.EXTRA_HOST_ID));
+                content.setArguments(args);
             } else if (create) {
                 content = new CreateDeviceFragment();
             } else if (virtual) {
@@ -101,6 +111,15 @@ public class AddDeviceActivity extends AppCompatActivity {
                     .replace(R.id.add_device_fragment_host, content, "add-device-content")
                     .commit();
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        boolean dark = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        com.typheye.wgpro.utils.SystemBars.setLightSystemBars(getWindow(), !dark);
     }
 
     @NonNull

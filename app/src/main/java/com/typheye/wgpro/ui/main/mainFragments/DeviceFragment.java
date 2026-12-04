@@ -6,7 +6,6 @@ import android.database.Cursor;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputFilter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -65,20 +64,6 @@ public class DeviceFragment extends Fragment {
     private String otherSignature = "";
     private SwipeRefreshLayout wearableRefresh;
     private SwipeRefreshLayout otherRefresh;
-    private static final int TCAR_ACTION_ENTER = 1;
-    private static final int TCAR_ACTION_CONTROL_PANEL = 2;
-    private static final int REQUEST_TCAR_CONTROL_PANEL = 0x7C01;
-    private boolean tcarFlowActive;
-    private int tcarFlowAction;
-    private String tcarFlowDeviceId;
-    private String tcarFlowSsid;
-    private android.net.Network tcarFlowNetwork;
-    private String tcarFlowCoreHost;
-    private String tcarAttemptUsername;
-    private String tcarAttemptPassword;
-    private com.typheye.tcar.TCarWifiConnector tcarFlowConnector;
-    private WGProBottomSheetDialog tcarFlowDialog;
-
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup parent,
@@ -154,25 +139,14 @@ public class DeviceFragment extends Fragment {
     @Override public void onResume() {
         super.onResume();
         sCurrent = new java.lang.ref.WeakReference<>(this);
-        // Typheye Car 的 connected 状态只存在于当前进程；冷启动先纠正遗留值
-        com.typheye.tcar.TCarManager.resetStaleOnce(requireContext());
+        com.typheye.remote.RemoteDevices.resetStaleOnce(requireContext());
         refresh();
         // 历史遗留设备名修正：独立于 refresh()，每进程一次，改完自己补一次刷新
         repairLegacyVirtualNamesOnce();
-        // 实时刷新：模拟设备的运行态由引擎进程决定，页面可见时每秒对齐一次，
-        // 避免"从模拟设备画面返回后卡片还显示已停止/运行中"的旧值问题。
-        mainHandler.removeCallbacks(statusTicker);
-        mainHandler.postDelayed(statusTicker, STATUS_TICK_MS);
-        // 运行态一变（引擎启动/停止/退出）立刻刷，不必等下一拍 ticker
+        // 列表在恢复时刷新一次；运行态由各会话事件驱动更新，避免周期性主线程查库和重建卡片。
         com.typheye.wgpro.core.emu.VelaEmulatorManager.get().addStateListener(engineStateListener);
-        com.typheye.tcar.TCarManager.addListener(tcarStateListener);
+        com.typheye.remote.RemoteDevices.addListener(remoteStateListener);
     }
-
-    /** 车机会话变化（连接/断开/移除）→ 立刻刷新卡片，不再等 ticker。 */
-    private final Runnable tcarStateListener =
-            () -> mainHandler.post(() -> {
-                if (isAdded()) refresh();
-            });
 
     /** 引擎运行态变化 → 立刻刷新卡片（回调可能在任意线程，切回主线程）。 */
     private final com.typheye.wgpro.core.emu.VelaEmulatorManager.StateListener engineStateListener =
@@ -182,45 +156,19 @@ public class DeviceFragment extends Fragment {
                 }
             });
 
-    /** 每秒对齐一次设备状态。 */
-    private static final long STATUS_TICK_MS = 1000L;
-    private final Runnable statusTicker = new Runnable() {
-        @Override
-        public void run() {
-            if (!isAdded()) {
-                return;
-            }
-            refresh();
-            mainHandler.postDelayed(this, STATUS_TICK_MS);
-        }
-    };
+    /** 远程桌面会话变化时只刷新设备列表，不轮询数据库。 */
+    private final Runnable remoteStateListener = () -> mainHandler.post(() -> {
+        if (isAdded()) refresh();
+    });
 
     @Override public void onPause() {
-        mainHandler.removeCallbacks(statusTicker);
         com.typheye.wgpro.core.emu.VelaEmulatorManager.get()
                 .removeStateListener(engineStateListener);
-        com.typheye.tcar.TCarManager.removeListener(tcarStateListener);
+        com.typheye.remote.RemoteDevices.removeListener(remoteStateListener);
         if (sCurrent != null && sCurrent.get() == this) {
             sCurrent = null;
         }
         super.onPause();
-    }
-
-    @Override
-    public void onDestroyView() {
-        dismissTCarFlowDialog();
-        releaseTCarFlow();
-        super.onDestroyView();
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        if (requestCode == REQUEST_TCAR_CONTROL_PANEL) {
-            dismissTCarFlowDialog();
-            releaseTCarFlow();
-            return;
-        }
-        super.onActivityResult(requestCode, resultCode, data);
     }
 
     public void updateUI(UIParams ignored) { refresh(); }
@@ -445,6 +393,7 @@ public class DeviceFragment extends Fragment {
         int classIndex = cursor.getColumnIndex("class");
         while (cursor.moveToNext()) {
             key.append(cursor.getString(cursor.getColumnIndexOrThrow("id"))).append('|')
+                    .append(cursor.getString(cursor.getColumnIndexOrThrow("model"))).append('|')
                     .append(cursor.getString(cursor.getColumnIndexOrThrow("note"))).append('|')
                     .append(classIndex < 0 ? "" : cursor.getString(classIndex)).append('|')
                     .append(cursor.getInt(cursor.getColumnIndexOrThrow("connected"))).append(';');
@@ -460,8 +409,8 @@ public class DeviceFragment extends Fragment {
         String cls = classIndex < 0 ? null : cursor.getString(classIndex);
         String note = cursor.getString(cursor.getColumnIndexOrThrow("note"));
         boolean connected = cursor.getInt(cursor.getColumnIndexOrThrow("connected")) != 0;
-        boolean tcar = com.typheye.wgpro.data.DeviceDatabase.TYPE_OTHER.equals(type)
-                && com.typheye.wgpro.data.DeviceDatabase.CLASS_TCAR.equals(cls);
+        boolean remote = com.typheye.wgpro.data.DeviceDatabase.TYPE_OTHER.equals(type)
+                && com.typheye.wgpro.data.DeviceDatabase.CLASS_RDP.equals(cls);
         View card = getLayoutInflater().inflate(R.layout.item_device, parent, false);
         // 模拟设备的**机型标识只从设备 id 解析**（model 列存的是设备显示名，不一定是机型）
         final String avd = com.typheye.wgpro.core.emu.VelaProvision.modelIdOf(id);
@@ -483,9 +432,7 @@ public class DeviceFragment extends Fragment {
                 .setText(displayName);
         String version = cursor.getString(cursor.getColumnIndexOrThrow("version"));
         String versionLabel;
-        if (tcar) {
-            versionLabel = "Typheye Car";
-        } else if (com.typheye.wgpro.data.DeviceDatabase.TYPE_VIRTUAL.equals(type)) {
+        if (com.typheye.wgpro.data.DeviceDatabase.TYPE_VIRTUAL.equals(type)) {
             versionLabel = "模拟设备";   // 模拟设备不显示系统版本
         } else if ("xiaomi".equals(type)) {
             versionLabel = "小米运动健康";
@@ -500,9 +447,8 @@ public class DeviceFragment extends Fragment {
         boolean virtual = com.typheye.wgpro.data.DeviceDatabase.TYPE_VIRTUAL.equals(type);
         if (virtual) {
             connected = com.typheye.wgpro.core.emu.VelaEmulatorManager.get().isRunning(id);
-        } else if (tcar) {
-            // 车机 WiFi 连接随车况页存活，以进程内会话为准，不读旧数据库值。
-            connected = com.typheye.tcar.TCarManager.isConnected(id);
+        } else if (remote) {
+            connected = com.typheye.remote.RemoteDevices.isConnected(id);
         }
         TextView status = card.findViewById(R.id.text_device_status);
         status.setText(virtual ? (connected ? "运行中" : "已停止") : (connected ? "已连接" : "已断开"));
@@ -518,12 +464,13 @@ public class DeviceFragment extends Fragment {
         TextView sinceView = card.findViewById(R.id.text_device_since);
         if (sinceView != null) {
             sinceView.setVisibility(View.VISIBLE);
-            sinceView.setText((connected ? "连接于 " : "断开于 ") + relativeTime(stateTime));
+            sinceView.setText((connected ? "连接于 " : "断开于 ")
+                    + (remote ? com.typheye.wgpro.utils.TimeLabels.shortTime(Long.toString(stateTime)) : relativeTime(stateTime)));
         }
         final String sheetName = displayName;
         card.setOnClickListener(v -> {
-            if (tcar) {
-                showTCarDeviceDetail(id);
+            if (remote) {
+                com.typheye.remote.RemoteDeviceActions.detail(this, id, sheetName, note, () -> refresh());
             } else if (com.typheye.wgpro.data.DeviceDatabase.TYPE_VIRTUAL.equals(type)) {
                 // 与真机一致：先弹「设备详情」，再进模拟页面（机型标识用解析出来的 avd）
                 showVirtualDeviceDetail(id, avd, sheetName, note);
@@ -533,8 +480,12 @@ public class DeviceFragment extends Fragment {
         });
         // 不再放竖点：长按卡片弹设备管理菜单。
         card.setOnLongClickListener(v -> {
+            if (remote) {
+                com.typheye.remote.RemoteDeviceActions.manage(this, id, note, () -> refresh());
+                return true;
+            }
             showMenu(id, note, com.typheye.wgpro.data.DeviceDatabase.TYPE_OTHER.equals(type)
-                    ? otherRefresh : wearableRefresh, tcar);
+                    ? otherRefresh : wearableRefresh);
             return true;
         });
         parent.addView(card);
@@ -615,7 +566,7 @@ public class DeviceFragment extends Fragment {
         });
         content.findViewById(R.id.sheet_device_more).setOnClickListener(v -> {
             dialog.dismissForReplacement();
-            showMenu(id, note, wearableRefresh, false);
+            showMenu(id, note, wearableRefresh);
         });
         dialog.setOnDismissListener(d -> {
             if (isAdded()) {
@@ -623,368 +574,6 @@ public class DeviceFragment extends Fragment {
             }
         });
         dialog.show();
-    }
-
-    /** Typheye Car 的「设备详情」：进入前自动验证凭据，另提供控制面板入口。 */
-    private void showTCarDeviceDetail(String id) {
-        try (DeviceDatabase db = new DeviceDatabase(requireContext()); Cursor cursor = db.get(id)) {
-            if (!cursor.moveToFirst()) return;
-            String model = cursor.getString(cursor.getColumnIndexOrThrow("model"));
-            String note = cursor.getString(cursor.getColumnIndexOrThrow("note"));
-            String name = note == null || note.trim().isEmpty()
-                    ? (model == null ? "Typheye Car" : model.trim()) : note.trim();
-            String ssid = com.typheye.tcar.TCarWifi.ssidOfDeviceId(id);
-            if (ssid == null || ssid.trim().isEmpty()) {
-                ssid = name;
-            }
-            final String carSsid = ssid;
-            boolean connected = com.typheye.tcar.TCarManager.isConnected(id);
-            View content = getLayoutInflater().inflate(R.layout.sheet_device_detail, null, false);
-            ((TextView) content.findViewById(R.id.sheet_device_initial)).setText(firstCharacter(name));
-            ((TextView) content.findViewById(R.id.sheet_device_name)).setText(name);
-            ((TextView) content.findViewById(R.id.sheet_device_status_version))
-                    .setText((connected ? "已连接" : "已断开") + " | Typheye Car");
-            content.findViewById(R.id.sheet_device_actions).setVisibility(View.VISIBLE);
-            content.findViewById(R.id.sheet_device_more_group).setVisibility(View.VISIBLE);
-            content.findViewById(R.id.sheet_device_logs).setVisibility(View.GONE);
-            content.findViewById(R.id.sheet_device_divider_logs).setVisibility(View.GONE);
-            ((TextView) content.findViewById(R.id.sheet_device_action_primary_label))
-                    .setText("进入车况页面");
-            ((TextView) content.findViewById(R.id.sheet_device_action_more_label))
-                    .setText("显示更多操作");
-            View controlPanelRow = content.findViewById(R.id.sheet_device_control_panel);
-            View controlPanelDivider =
-                    content.findViewById(R.id.sheet_device_divider_control_panel);
-            controlPanelRow.setVisibility(View.VISIBLE);
-            controlPanelDivider.setVisibility(View.VISIBLE);
-            ((TextView) content.findViewById(R.id.sheet_device_action_control_panel_label))
-                    .setText("访问控制面板");
-            WGProBottomSheetDialog dialog = new WGProAlertDialogBuilder(requireContext())
-                    .setTitle("设备详情").setView(content).setNegativeButton("关闭", null).create();
-            content.findViewById(R.id.sheet_device_transfer).setOnClickListener(v -> {
-                dialog.dismissForReplacement();
-                startTCarFlow(id, carSsid, TCAR_ACTION_ENTER);
-            });
-            controlPanelRow.setOnClickListener(v -> {
-                dialog.dismissForReplacement();
-                confirmTCarControlPanel(id, carSsid);
-            });
-            content.findViewById(R.id.sheet_device_more).setOnClickListener(v -> {
-                dialog.dismissForReplacement();
-                showMenu(id, note, otherRefresh, true);
-            });
-            dialog.setOnDismissListener(d -> {
-                if (isAdded()) refresh();
-            });
-            dialog.show();
-        }
-    }
-
-    /**
-     * 车机入口统一流程：
-     * 连接 WLAN → 发现 Core host → 验证已保存凭据；失效时弹出“登录凭据”，
-     * 修改成功后才把现有网络会话交给 TCarActivity。
-     */
-    private void startTCarFlow(@NonNull String deviceId, @NonNull String ssid, int action) {
-        if (tcarFlowActive) {
-            com.typheye.wgpro.ui.widget.WGProHint.show(requireContext(), "正在处理车机连接");
-            return;
-        }
-        tcarFlowActive = true;
-        tcarFlowAction = action;
-        tcarFlowDeviceId = deviceId;
-        tcarFlowSsid = ssid;
-        com.typheye.tcar.TCarPrefs prefs = new com.typheye.tcar.TCarPrefs(requireContext());
-        tcarAttemptUsername = prefs.getUsername();
-        tcarAttemptPassword = prefs.getPassword();
-        showTCarFlowProgress("正在连接 WLAN…");
-        tcarFlowConnector = new com.typheye.tcar.TCarWifiConnector(requireContext());
-        tcarFlowConnector.connect(ssid, new com.typheye.tcar.TCarWifiConnector.Listener() {
-            @Override
-            public void onConnected(android.net.Network network) {
-                if (!isAdded() || !tcarFlowActive) return;
-                tcarFlowNetwork = network;
-                if (tcarFlowAction == TCAR_ACTION_CONTROL_PANEL) {
-                    launchTCarControlPanel();
-                } else {
-                    discoverTCarCoreHost();
-                }
-            }
-
-            @Override
-            public void onFailed(String message) {
-                failTCarFlow("连接 WLAN 失败", message);
-            }
-        }, tcarFlowAction != TCAR_ACTION_CONTROL_PANEL);
-    }
-
-    private void confirmTCarControlPanel(@NonNull String deviceId, @NonNull String ssid) {
-        new WGProAlertDialogBuilder(requireContext())
-                .setTitle("连接车机 WiFi")
-                .setMessage("访问 Typheye Car 控制面板前，需要先连接「" + ssid + "」。")
-                .setNegativeButton("取消", null)
-                .setPositiveButton("连接", (dialog, which) -> {
-                    if (dialog instanceof WGProBottomSheetDialog) {
-                        ((WGProBottomSheetDialog) dialog).dismissForReplacement();
-                    }
-                    startTCarFlow(deviceId, ssid, TCAR_ACTION_CONTROL_PANEL);
-                })
-                .show();
-    }
-
-    private void launchTCarControlPanel() {
-        if (!isAdded() || !tcarFlowActive || tcarFlowConnector == null) return;
-        dismissTCarFlowDialogForReplacement();
-        Intent intent = new Intent(requireContext(), WebActivity.class);
-        intent.putExtra("URL", "http://192.168.66.1");
-        try {
-            startActivityForResult(intent, REQUEST_TCAR_CONTROL_PANEL);
-        } catch (RuntimeException error) {
-            failTCarFlow("无法打开控制面板", tcarErrorText(error));
-        }
-    }
-
-    private void discoverTCarCoreHost() {
-        final android.net.Network network = tcarFlowNetwork;
-        if (network == null) {
-            failTCarFlow("连接车机失败", "车机网络不可用");
-            return;
-        }
-        new Thread(() -> {
-            String host = null;
-            String failure = null;
-            try {
-                host = new com.typheye.tcar.TCarClient(network).discoverCoreHost();
-            } catch (Throwable error) {
-                failure = tcarErrorText(error);
-            }
-            final String resultHost = host;
-            final String resultFailure = failure;
-            mainHandler.post(() -> {
-                if (!isAdded() || !tcarFlowActive) return;
-                if (resultFailure != null) {
-                    failTCarFlow("连接车机服务失败", resultFailure);
-                    return;
-                }
-                tcarFlowCoreHost = resultHost;
-                validateTCarCredentials(tcarAttemptUsername, tcarAttemptPassword);
-            });
-        }, "tcar-core-discovery").start();
-    }
-
-    private void showTCarCredentials(@Nullable String previousError) {
-        if (!isAdded() || !tcarFlowActive || tcarFlowNetwork == null
-                || tcarFlowCoreHost == null) return;
-        View content = getLayoutInflater().inflate(R.layout.dialog_tcar_login, null, false);
-        TextInputLayout usernameLayout = content.findViewById(R.id.tcar_login_username_layout);
-        TextInputLayout passwordLayout = content.findViewById(R.id.tcar_login_password_layout);
-        TextInputEditText usernameView = content.findViewById(R.id.tcar_login_username);
-        TextInputEditText passwordView = content.findViewById(R.id.tcar_login_password);
-        TextView statusView = content.findViewById(R.id.tcar_login_status);
-        usernameView.setText(tcarAttemptUsername == null ? "" : tcarAttemptUsername);
-        passwordView.setText(tcarAttemptPassword == null ? "" : tcarAttemptPassword);
-        usernameView.setSelection(usernameView.length());
-        passwordView.setSelection(passwordView.length());
-        if (previousError != null && !previousError.trim().isEmpty()) {
-            statusView.setVisibility(View.VISIBLE);
-            statusView.setText(previousError);
-        }
-
-        final boolean[] validating = {false};
-        WGProBottomSheetDialog dialog = new WGProAlertDialogBuilder(requireContext())
-                .setTitle("登录凭据")
-                .setView(content)
-                .setNegativeButton("取消", null)
-                .setPositiveButton("验证", null)
-                .create();
-        dialog.setOnShowListener(ignored -> {
-            com.google.android.material.button.MaterialButton positive =
-                    dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            positive.setOnClickListener(v -> {
-                String username = textValue(usernameView).trim();
-                String password = textValue(passwordView);
-                usernameLayout.setError(null);
-                passwordLayout.setError(null);
-                if (username.isEmpty() || password.isEmpty()) {
-                    if (username.isEmpty()) usernameLayout.setError("请输入账号");
-                    if (password.isEmpty()) passwordLayout.setError("请输入密码");
-                    return;
-                }
-                validating[0] = true;
-                tcarAttemptUsername = username;
-                tcarAttemptPassword = password;
-                dialog.dismissForReplacement();
-                showTCarFlowProgress("正在连接…");
-                validateTCarCredentials(username, password);
-            });
-        });
-        dialog.setOnDismissListener(d -> {
-            if (!validating[0] && tcarFlowActive) cancelTCarFlow();
-        });
-        replaceTCarFlowDialog();
-        dialog.show();
-    }
-
-    private void validateTCarCredentials(@NonNull String username, @NonNull String password) {
-        final String coreHost = tcarFlowCoreHost;
-        final android.net.Network network = tcarFlowNetwork;
-        if (coreHost == null || network == null) {
-            failTCarFlow("登录验证失败", "车机网络不可用");
-            return;
-        }
-        new Thread(() -> {
-            String failure = null;
-            boolean authenticationFailure = false;
-            try {
-                new com.typheye.tcar.TCarClient(network).login(coreHost, username, password);
-            } catch (Throwable error) {
-                failure = tcarErrorText(error);
-                authenticationFailure = isTCarAuthenticationFailure(error);
-            }
-            final String result = failure;
-            final boolean authFailure = authenticationFailure;
-            mainHandler.post(() -> {
-                if (!isAdded() || !tcarFlowActive) return;
-                if (result != null) {
-                    if (authFailure) {
-                        showTCarCredentials(result);
-                    } else {
-                        failTCarFlow("登录验证失败", result);
-                    }
-                    return;
-                }
-                com.typheye.tcar.TCarPrefs prefs =
-                        new com.typheye.tcar.TCarPrefs(requireContext());
-                prefs.setUsername(username);
-                prefs.setPassword(password);
-                prefs.setLastSsid(tcarFlowSsid);
-                launchPreparedTCar();
-            });
-        }, "tcar-credential-check").start();
-    }
-
-    private void launchPreparedTCar() {
-        if (!isAdded() || !tcarFlowActive || tcarFlowNetwork == null || tcarFlowCoreHost == null
-                || tcarFlowConnector == null) return;
-        final String deviceId = tcarFlowDeviceId;
-        final String ssid = tcarFlowSsid;
-        final android.net.Network network = tcarFlowNetwork;
-        final String coreHost = tcarFlowCoreHost;
-        final com.typheye.tcar.TCarWifiConnector connector = tcarFlowConnector;
-        dismissTCarFlowDialogForReplacement();
-        com.typheye.tcar.TCarManager.attach(
-                requireContext().getApplicationContext(),
-                deviceId,
-                network,
-                coreHost,
-                connector);
-        tcarFlowConnector = null;
-        android.content.Intent intent = new Intent(requireContext(),
-                com.typheye.tcar.TCarActivity.class);
-        intent.putExtra(com.typheye.tcar.TCarActivity.EXTRA_SSID, ssid);
-        releaseTCarFlowStateOnly();
-        try {
-            startActivity(intent);
-        } catch (RuntimeException error) {
-            com.typheye.tcar.TCarManager.detach(requireContext().getApplicationContext());
-            com.typheye.wgpro.ui.widget.WGProHint.showError(requireContext(),
-                    "无法进入车况页面", tcarErrorText(error));
-        }
-    }
-
-    private void showTCarFlowProgress(@NonNull String message) {
-        if (!isAdded()) return;
-        View progress = getLayoutInflater().inflate(R.layout.progress_dialog, null, false);
-        ((TextView) progress.findViewById(android.R.id.message)).setText(message);
-        tcarFlowDialog = new WGProAlertDialogBuilder(requireContext())
-                .setTitle("连接车机")
-                .setView(progress)
-                .setCancelable(false)
-                .setNegativeButton("取消", (dialog, which) -> cancelTCarFlow())
-                .create();
-        tcarFlowDialog.show();
-    }
-
-    private void replaceTCarFlowDialog() {
-        WGProBottomSheetDialog previous = tcarFlowDialog;
-        tcarFlowDialog = null;
-        if (previous != null) previous.dismissForReplacement();
-    }
-
-    private void dismissTCarFlowDialog() {
-        if (tcarFlowDialog != null) {
-            tcarFlowDialog.dismiss();
-            tcarFlowDialog = null;
-        }
-    }
-
-    private void dismissTCarFlowDialogForReplacement() {
-        WGProBottomSheetDialog dialog = tcarFlowDialog;
-        tcarFlowDialog = null;
-        if (dialog != null) dialog.dismissForReplacement();
-    }
-
-    private void failTCarFlow(@NonNull String title, @NonNull String message) {
-        if (!isAdded()) {
-            releaseTCarFlow();
-            return;
-        }
-        dismissTCarFlowDialog();
-        releaseTCarFlow();
-        com.typheye.wgpro.ui.widget.WGProHint.showError(requireContext(), title, message);
-    }
-
-    private void cancelTCarFlow() {
-        dismissTCarFlowDialog();
-        releaseTCarFlow();
-    }
-
-    private void releaseTCarFlow() {
-        releaseTCarFlowStateOnly();
-        if (tcarFlowConnector != null) {
-            tcarFlowConnector.release();
-            tcarFlowConnector = null;
-        }
-    }
-
-    private void releaseTCarFlowStateOnly() {
-        tcarFlowActive = false;
-        tcarFlowDeviceId = null;
-        tcarFlowSsid = null;
-        tcarFlowNetwork = null;
-        tcarFlowCoreHost = null;
-        tcarAttemptUsername = null;
-        tcarAttemptPassword = null;
-    }
-
-    private static String textValue(@NonNull TextView view) {
-        CharSequence value = view.getText();
-        return value == null ? "" : value.toString();
-    }
-
-    private static boolean isTCarAuthenticationFailure(@NonNull Throwable error) {
-        String raw = error.getMessage();
-        if (raw == null) return false;
-        String lower = raw.toLowerCase(java.util.Locale.ROOT);
-        return lower.contains("invalid username") || lower.contains("password")
-                || lower.contains("401") || lower.contains("unauthorized");
-    }
-
-    private static String tcarErrorText(@NonNull Throwable error) {
-        String raw = error.getMessage();
-        if (raw == null || raw.trim().isEmpty()) return "连接失败";
-        String lower = raw.toLowerCase(java.util.Locale.ROOT);
-        if (lower.contains("invalid username") || lower.contains("password")
-                || lower.contains("401") || lower.contains("unauthorized")) {
-            return "车机账号或密码错误";
-        }
-        if (lower.contains("core host is offline")) return "未发现在线车机服务";
-        if (lower.contains("timed out") || lower.contains("timeout")) return "连接车机超时";
-        if (lower.contains("failed to connect") || lower.contains("connection refused")
-                || lower.contains("connect failed")) {
-            return "无法连接车机服务";
-        }
-        return raw;
     }
 
     private void showDeviceDetail(String id) {
@@ -1015,7 +604,7 @@ public class DeviceFragment extends Fragment {
             content.findViewById(R.id.sheet_device_more).setOnClickListener(v -> {
                 dialog.dismissForReplacement();
                 showMenu(id, note, com.typheye.wgpro.data.DeviceDatabase.TYPE_OTHER.equals(type)
-                        ? otherRefresh : wearableRefresh, false);
+                        ? otherRefresh : wearableRefresh);
             });
             content.findViewById(R.id.sheet_device_transfer).setOnClickListener(v -> {
                 dialog.dismiss();
@@ -1037,12 +626,8 @@ public class DeviceFragment extends Fragment {
         }
     }
 
-    private void showMenu(String id, String currentNote, SwipeRefreshLayout refreshLayout,
-                          boolean tcar) {
-        final String ssid = tcar ? com.typheye.tcar.TCarWifi.ssidOfDeviceId(id) : null;
-        final CharSequence[] items = tcar
-                ? new CharSequence[]{"修改备注", "移除设备"}
-                : new CharSequence[]{"修改备注", "移除设备"};
+    private void showMenu(String id, String currentNote, SwipeRefreshLayout refreshLayout) {
+        final CharSequence[] items = new CharSequence[]{"修改备注", "移除设备"};
         new WGProAlertDialogBuilder(requireContext())
                 .setTitle("设备管理")
                 .setItems(items, (menuDialog, selected) -> {
@@ -1050,40 +635,25 @@ public class DeviceFragment extends Fragment {
                         showNoteDialog(id, currentNote);
                         return;
                     }
-                    final boolean removeTCar = tcar;
                     new WGProAlertDialogBuilder(requireContext())
                             .setTitle("移除设备")
-                            .setMessage(removeTCar
-                                    ? "移除后将删除该车机记录，并清除已保存的车机 WiFi 凭据。"
-                                    : "移除后可在设备重新连接时再次添加。")
+                            .setMessage("移除后可在设备重新连接时再次添加。")
                             .setNegativeButton("取消", null)
                             .setPositiveButton("移除", (confirmDialog, button) -> {
                                 final android.content.Context app =
                                         requireContext().getApplicationContext();
                                 final String deviceId = id;
                                 new Thread(() -> {
-                                    if (removeTCar) {
-                                        // 先结束正在进行的车机会话，再清 WiFi 配置/凭据与数据库记录。
-                                        com.typheye.tcar.TCarManager.detachIfActive(app, deviceId);
-                                        com.typheye.tcar.TCarWifi.forgetSavedNetworks(app,
-                                                ssid == null ? deviceId : ssid);
-                                        com.typheye.tcar.TCarPrefs prefs =
-                                                new com.typheye.tcar.TCarPrefs(app);
-                                        if (ssid != null && ssid.equals(prefs.getLastSsid())) {
-                                            prefs.clearCredentials();
-                                        }
-                                    } else {
-                                        // 顺序很重要：先停引擎 → 再删实例目录 → 最后删记录。
-                                        // 只删记录会留下运行中的 qemu（占端口/内存）和 1.5G 的
-                                        // files/runtime/<设备id>（引擎+镜像+AVD），这就是"移除了还在跑"。
-                                        try {
-                                            com.typheye.wgpro.core.emu.VelaEmulatorManager.get()
-                                                    .stop(app, deviceId);
-                                        } catch (Throwable ignored) {
-                                        }
-                                        com.typheye.wgpro.core.emu.VelaProvision
-                                                .purgeDevice(app, deviceId);
+                                    // 顺序很重要：先停引擎 → 再删实例目录 → 最后删记录。
+                                    // 只删记录会留下运行中的 qemu（占端口/内存）和 1.5G 的
+                                    // files/runtime/<设备id>（引擎+镜像+AVD），这就是"移除了还在跑"。
+                                    try {
+                                        com.typheye.wgpro.core.emu.VelaEmulatorManager.get()
+                                                .stop(app, deviceId);
+                                    } catch (Throwable ignored) {
                                     }
+                                    com.typheye.wgpro.core.emu.VelaProvision
+                                            .purgeDevice(app, deviceId);
                                     try (DeviceDatabase db = new DeviceDatabase(app)) {
                                         db.remove(deviceId);
                                     } catch (Throwable ignored) {

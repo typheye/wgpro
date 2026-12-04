@@ -89,6 +89,7 @@ public class HomeFragment extends Fragment {
     private SwipeRefreshLayout communityRefresh;
     private SwipeRefreshLayout appsRefresh;
     private boolean loadedOnce;
+    private Runnable pendingInitialRefresh;
     private SwipeRefreshLayout resourcesRefresh;
 
     /** 当前可见页（0 社区 / 1 应用 / 2 资源）：懒加载只拉用户真正看到的那一页。 */
@@ -121,16 +122,29 @@ public class HomeFragment extends Fragment {
         appsSignature = null;
         resourcesSignature = null;
         bindContent(root);
-        // 首屏先显式打开下拉刷新控件：数据回来之前不要留一段纯空白，让用户知道正在获取。
-        // 必须 post：onCreateView 里视图还没布局完成，直接 setRefreshing(true) 会被 SwipeRefreshLayout 忽略。
-        communityRefresh.post(() -> {
-            if (isAdded()) communityRefresh.setRefreshing(true);
-        });
-        setupPages(root);
         account = new tAccUtils(requireContext());
+        if (!loadedOnce) {
+            // 冷启动先完成应用栏/标签布局与入场，再完整播放刷新控件的激活动画。
+            // 请求也从这里启动，避免缓存先返回、稍后又单独亮起一个没有在加载的圆圈。
+            pendingInitialRefresh = () -> {
+                pendingInitialRefresh = null;
+                if (isAdded() && getView() == root) loadCommunity(false);
+            };
+            root.postDelayed(pendingInitialRefresh, 400L);
+        }
+        setupPages(root);
         // 只加载用户真正看到的第一页（社区）；应用/资源等切到那一页再拉。
-        loadCommunity(false);
+        if (pendingInitialRefresh == null) loadCommunity(false);
         return root;
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (pendingInitialRefresh != null && getView() != null) {
+            getView().removeCallbacks(pendingInitialRefresh);
+            pendingInitialRefresh = null;
+        }
+        super.onDestroyView();
     }
 
     @Override
@@ -276,6 +290,12 @@ public class HomeFragment extends Fragment {
      * 若服务器较旧（没有 home2），会自动退回三个老接口，且只退一次。</p>
      */
     private void loadCommunity(boolean force) {
+        if (pendingInitialRefresh != null) {
+            if (!force) return;
+            // 用户主动刷新优先，取消尚未触发的首屏自动任务，避免重复加载。
+            if (getView() != null) getView().removeCallbacks(pendingInitialRefresh);
+            pendingInitialRefresh = null;
+        }
         if (communityLoading) return;
         communityLoading = true;
         loadedOnce = true;

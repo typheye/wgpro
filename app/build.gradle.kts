@@ -20,8 +20,8 @@ android {
         applicationId = "com.typheye.wgpro"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2611150
-        versionName = "3.26.11"
+        versionCode = 2611200
+        versionName = "3.26.12.Alpha1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -75,7 +75,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
     }
     buildFeatures {
-        // tCar（com.typheye.tcar）页面整体使用 Jetpack Compose
+        // 远程桌面（com.typheye.remote）等页面使用 Jetpack Compose
         compose = true
     }
 }
@@ -111,11 +111,12 @@ dependencies {
     implementation("androidx.preference:preference:1.2.1")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
-    // tCar 页面（Compose）。BOM/版本与 tCar 原工程保持同一组：
-    // Compose 1.7.6 + Material3 1.3.1，Kotlin 2.2.0 的 Compose 编译器插件兼容。
+    // Compose（远程桌面会话页等共用）：BOM 与 Compose 编译器插件版本需保持兼容。
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
     androidTestImplementation(composeBom)
+    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
     implementation("androidx.activity:activity-compose:1.10.0")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")

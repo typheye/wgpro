@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="remote_session_connecting">正在连接 %1$s…</string>
+  <string name="remote_session_disconnected_hint">远端结束了这次会话，可点重试重新连接</string>
+  <string name="remote_session_disconnected_title">会话已断开</string>
+  <string name="remote_session_display_current">%1$d × %2$d · 当前会话</string>
+  <string name="remote_session_display_item">显示器 %1$d</string>
+  <string name="remote_session_display_note">当前会话的画面尺寸随窗口调整。</string>
+  <string name="remote_session_display_pending">等待会话连接</string>
+  <string name="remote_session_failed_hint">目标未响应，请检查地址、端口和网络后重试</string>
+  <string name="remote_session_failed_title">连接失败</string>
+  <string name="remote_session_keyboard">键盘</string>
+  <string name="remote_session_layout_keyboard">键盘</string>
+  <string name="remote_session_layout_keyboard_desc">显示右下角的键盘浮标</string>
+  <string name="remote_session_layout_mouse">鼠标</string>
+  <string name="remote_session_layout_mouse_desc">显示左下角的右键浮标</string>
+  <string name="remote_session_menu">会话菜单</string>
+  <string name="remote_session_menu_title">会话</string>
+  <string name="remote_session_preparing">正在准备 RDP 会话…</string>
+  <string name="remote_session_quick_paste_done">已发送粘贴请求</string>
+  <string name="remote_session_quick_paste_empty">剪贴板没有可粘贴的文本</string>
+  <string name="remote_session_quick_paste_unavailable">当前没有可用的远端连接</string>
+  <string name="remote_session_retry">重试</string>
+  <string name="remote_session_right_click">鼠标右键</string>
+  <string name="remote_session_section_display">显示</string>
+  <string name="remote_session_section_layout">布局</string>
+  <string name="remote_session_shortcut_bar">虚拟全键盘</string>
+  <string name="remote_session_shortcut_collapse">收起按键</string>
+  <string name="remote_session_shortcut_expand">展开全部按键</string>
+</resources>

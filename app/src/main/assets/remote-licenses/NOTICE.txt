@@ -1,0 +1,3 @@
+腕管 Pro 远程桌面使用 FreeRDP、WinPR、OpenSSL、OpenH264、uriparser 和 cJSON。
+FreeRDP native: Apache License 2.0；Java Android JNI bridge: Mozilla Public License 2.0。
+其余组件的许可证见此目录内对应文件。Java/JNI 修改及原生库来源说明见源码仓库 third_party/remote/。

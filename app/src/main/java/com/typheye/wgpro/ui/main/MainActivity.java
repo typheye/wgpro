@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
 
     public static final String EXTRA_LOGIN_GRANT_REQUEST_ID = "login_grant_request_id";
     private static final String KEY_SELECTED_ITEM = "selected_bottom_nav_item";
-    private static final String[] HOME_TAB_TITLES = {"动态", "应用", "资源"};
+    private static final String[] HOME_TAB_TITLES = {"推荐", "应用", "资源"};
     private static final String[] DEVICE_TAB_TITLES = {"穿戴设备", "其他设备"};
     private static final long FOREGROUND_REFRESH_MIN_INTERVAL_MS = 5_000L;
 
@@ -100,12 +100,28 @@ public class MainActivity extends AppCompatActivity {
     private OnBackPressedCallback rootBackCallback;
     private String pendingGrantRequestId;
     private boolean grantFlowActive;
-    private int inboxUnreadCount;
     private BadgeDrawable notificationBadge;
     private CoreApi coreApi;
     private PushApi pushApi;
-    private boolean servicesStarted;
     private long lastForegroundRefreshAt;
+    private boolean chromeUpdateScheduled;
+    private final Runnable updateChrome = () -> {
+        chromeUpdateScheduled = false;
+        if (isDestroyed()) return;
+        int current = mainPager.getCurrentItem();
+        if (pageTabsMediator == null && (current == 0 || current == 1)) {
+            bindPageTabs(current);
+        }
+        applyContentBarInsets();
+        if (barBlurController != null) barBlurController.scheduleUpdate();
+    };
+
+    /** 同一帧内的多次布局/insets 变化只遍历一次内容树。 */
+    private void scheduleChromeUpdate() {
+        if (chromeUpdateScheduled || isDestroyed()) return;
+        chromeUpdateScheduled = true;
+        mainPager.postOnAnimation(updateChrome);
+    }
 
     private final ServiceConnection coreConnection = new ServiceConnection() {
         @Override
@@ -153,8 +169,6 @@ public class MainActivity extends AppCompatActivity {
         final android.content.Context appContext = getApplicationContext();
         new Thread(() -> new tAccUtils(appContext).reconcileLoginState(), "login-reconcile").start();
 
-        // 进程启动对账：清掉残留的"模拟设备运行中"常驻通知、把设备库在线状态归零
-        com.typheye.wgpro.core.emu.VelaEmulatorManager.get().init(this);
         AppUtils.useScreenCutArea(getWindow(), this);
         setContentView(R.layout.activity_main);
 
@@ -169,10 +183,10 @@ public class MainActivity extends AppCompatActivity {
         // 初始不遮挡、滚动时内容从毛玻璃栏下方穿过
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.container),
                 (view, insets) -> {
-                    view.post(this::applyContentBarInsets);
+                    scheduleChromeUpdate();
                     return insets;
                 });
-        bottomNavigation.post(this::applyContentBarInsets);
+        bottomNavigation.post(this::scheduleChromeUpdate);
 
         // 应用栏 / 导航栏毛玻璃背景（快照整个 ViewPager，稳定可渲染版本）
         barBlurController = BarBlurController.install(this, mainPager,
@@ -183,17 +197,7 @@ public class MainActivity extends AppCompatActivity {
         BarBlurController.registerBar(this, findViewById(R.id.app_bar_layout));
         BarBlurController.registerBar(this, bottomNavigation);
 
-        // 布局稳定后反复校准：每页的栏高度内边距 + 毛玻璃快照
-        mainPager.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-            mainPager.post(() -> {
-                int current = mainPager.getCurrentItem();
-                if (pageTabsMediator == null && (current == 0 || current == 2)) {
-                    bindPageTabs(current);
-                }
-                applyContentBarInsets();
-                if (barBlurController != null) barBlurController.scheduleUpdate();
-            });
-        });
+        mainPager.getViewTreeObserver().addOnGlobalLayoutListener(this::scheduleChromeUpdate);
 
         setSupportActionBar(toolbar);
         if (searchBox != null) {
@@ -238,23 +242,16 @@ public class MainActivity extends AppCompatActivity {
             int target = navIdToPosition(id);
             if (mainPager.getCurrentItem() != target) {
                 mainPager.animate().cancel();
+                // 选页立即响应；去掉先等旧页淡出再切换的串行动画。
+                mainPager.setCurrentItem(target, false);
+                mainPager.setAlpha(0.7f);
+                mainPager.setScaleX(0.98f);
+                mainPager.setScaleY(0.98f);
                 mainPager.animate()
-                        .alpha(0.15f)
-                        .scaleX(0.98f)
-                        .scaleY(0.98f)
-                        .setDuration(70L)
-                        .withEndAction(() -> {
-                            mainPager.setCurrentItem(target, false);
-                            mainPager.setAlpha(0.15f);
-                            mainPager.setScaleX(0.94f);
-                            mainPager.setScaleY(0.94f);
-                            mainPager.animate()
-                                    .alpha(1f)
-                                    .scaleX(1f)
-                                    .scaleY(1f)
-                                    .setDuration(140L)
-                                    .start();
-                        })
+                        .alpha(1f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(140L)
                         .start();
             }
             return true;
@@ -267,9 +264,7 @@ public class MainActivity extends AppCompatActivity {
                 applyTopBarForPage(position);
                 invalidateOptionsMenu();
                 mainPager.post(() -> bindPageTabs(position));
-                mainPager.post(MainActivity.this::applyContentBarInsets);
-                // 翻页动画结束后再校准一次，保证新页面的毛玻璃与内边距正确
-                mainPager.postDelayed(MainActivity.this::applyContentBarInsets, 350L);
+                scheduleChromeUpdate();
                 if (barBlurController != null) barBlurController.scheduleUpdate();
             }
         });
@@ -429,7 +424,7 @@ public class MainActivity extends AppCompatActivity {
         if (intent.getBooleanExtra(
                 com.typheye.wgpro.ui.LoginGate.EXTRA_SELECT_ACCOUNT_TAB, false)) {
             intent.removeExtra(com.typheye.wgpro.ui.LoginGate.EXTRA_SELECT_ACCOUNT_TAB);
-            if (mainPager != null) mainPager.setCurrentItem(3, false);
+            if (mainPager != null) mainPager.setCurrentItem(navIdToPosition(R.id.nav_account), false);
             selectedPage = R.id.nav_account;
             invalidateOptionsMenu();
             return;
@@ -439,7 +434,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         intent.removeExtra(com.typheye.wgpro.ui.LoginGate.EXTRA_OPEN_LOGIN);
-        if (mainPager != null) mainPager.setCurrentItem(3, false);
+        if (mainPager != null) mainPager.setCurrentItem(navIdToPosition(R.id.nav_account), false);
         selectedPage = R.id.nav_account;
         invalidateOptionsMenu();
         if (new tAccUtils(this).isLogin()) return;
@@ -481,11 +476,6 @@ public class MainActivity extends AppCompatActivity {
         AccountBottomSheets.showGrant(this, requestId, () -> grantFlowActive = false);
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-    }
-
     /** 兼容入口：其它页面仍在调用它触发账户刷新。 */
     public void refreshAccountFromUser() {
         if (grantFlowActive) return;
@@ -523,7 +513,6 @@ public class MainActivity extends AppCompatActivity {
         } else if (PushService.isRunning()) {
             PushService.stop(this);
         }
-        servicesStarted = true;
     }
 
     /** 回到前台时做一次节流刷新，替代原来的 15 秒 Activity 轮询。 */
@@ -547,7 +536,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyInboxState(InboxSnapshot snapshot) {
-        inboxUnreadCount = snapshot == null ? 0 : snapshot.unreadTotal;
         boolean visible = snapshot != null && snapshot.dotVisible();
         if (notificationBadge == null) return;
         if (!visible) {
@@ -562,7 +550,7 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             invalidateOptionsMenu();
             AccountFragment target = accountFragment;
-            Fragment restored = getSupportFragmentManager().findFragmentByTag("f3");
+            Fragment restored = fragmentAt(navIdToPosition(R.id.nav_account));
             if (restored instanceof AccountFragment) target = (AccountFragment) restored;
             if (target == null || !target.isAdded()) {
                 for (Fragment fragment : getSupportFragmentManager().getFragments()) {
@@ -583,7 +571,7 @@ public class MainActivity extends AppCompatActivity {
         current_params = params;
         runOnUiThread(() -> {
             DeviceFragment target = deviceFragment;
-            Fragment restored = getSupportFragmentManager().findFragmentByTag("f2");
+            Fragment restored = fragmentAt(navIdToPosition(R.id.nav_device));
             if (restored instanceof DeviceFragment) target = (DeviceFragment) restored;
             if (target == null || !target.isAdded()) {
                 for (Fragment fragment : getSupportFragmentManager().getFragments()) {
@@ -1014,6 +1002,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        mainPager.removeCallbacks(updateChrome);
+        if (pageTabsMediator != null) pageTabsMediator.detach();
         try {
             unbindService(coreConnection);
         } catch (Exception ignored) {
@@ -1034,7 +1024,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 给四个页面补上应用栏 / 底部导航高度的内边距：
+     * 给三个页面补上应用栏 / 底部导航高度的内边距：
      * 滚动页直接给滚动容器加；容器页（首页/设备）根视图不加，只给内部列表补上下留白，
      * 让列表从应用栏（含标签页）和底部导航栏的毛玻璃下方穿过。
      */
@@ -1042,7 +1032,7 @@ public class MainActivity extends AppCompatActivity {
         int top = findViewById(R.id.app_bar_layout).getHeight();
         int bottom = bottomNavigation.getHeight();
         if (top == 0 || bottom == 0) return;
-        String[] tags = {"f0", "f1", "f2", "f3"};
+        String[] tags = {"f0", "f1", "f2"};
         for (String tag : tags) {
             Fragment fragment = getSupportFragmentManager().findFragmentByTag(tag);
             if (fragment == null || fragment.getView() == null) continue;
@@ -1155,11 +1145,8 @@ public class MainActivity extends AppCompatActivity {
         if (position == 0) return homeFragment;
         // 去掉「发现」页后：0=首页 1=设备 2=账户（原来设备是 2，此处漏改会让设备页的子标签行绑不上而消失）
         if (position == 1) return deviceFragment;
+        if (position == 2) return accountFragment;
         return null;
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     @Override
@@ -1178,31 +1165,27 @@ public class MainActivity extends AppCompatActivity {
             com.typheye.wgpro.ui.main.mainFragments.DeviceFragment devices =
                     com.typheye.wgpro.ui.main.mainFragments.DeviceFragment.current();
             boolean otherPage = devices != null && devices.isAdded() && devices.isOtherPage();
-            if (otherPage) {
-                // 「其他设备」页：直接进入「添加其他设备」
-                startActivity(new Intent(this,
-                        com.typheye.wgpro.ui.function.device.AddDeviceActivity.class)
-                        .putExtra(com.typheye.wgpro.ui.function.device
-                                        .AddDeviceActivity.EXTRA_MODE,
-                                com.typheye.wgpro.ui.function.device
-                                        .AddDeviceActivity.MODE_OTHER));
-                return true;
-            }
-            // 「穿戴设备」页：保持原选择弹窗（添加设备 / 创建设备）
             new com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder(this)
-                    .setTitle("请选择")
-                    .setItems(new CharSequence[]{"添加设备", "创建设备"}, (dialog, which) -> {
+                    .setTitle("添加")
+                    .setItems(otherPage ? new CharSequence[]{"远程桌面"}
+                            : new CharSequence[]{"设备", "模拟器"}, (dialog, which) -> {
+                        if (otherPage) {
+                            if (!com.typheye.remote.RemoteDevices.supported()) {
+                                com.typheye.wgpro.ui.widget.WGProHint.showInfo(this, "远程桌面",
+                                        "远程桌面需要 Android 8.0 或更高版本的 ARM64 设备。");
+                                return;
+                            }
+                            startActivity(new Intent(this, com.typheye.wgpro.ui.function.device.AddDeviceActivity.class)
+                                    .putExtra(com.typheye.wgpro.ui.function.device.AddDeviceActivity.EXTRA_MODE,
+                                            com.typheye.wgpro.ui.function.device.AddDeviceActivity.MODE_REMOTE));
+                            return;
+                        }
                         startActivity(new Intent(this,
                                 com.typheye.wgpro.ui.function.device.AddDeviceActivity.class)
-                                .putExtra(com.typheye.wgpro.ui.function.device
-                                                .AddDeviceActivity.EXTRA_MODE,
-                                        which == 1
-                                                ? com.typheye.wgpro.ui.function.device
-                                                        .AddDeviceActivity.MODE_VIRTUAL
-                                                : com.typheye.wgpro.ui.function.device
-                                                        .AddDeviceActivity.MODE_WEARABLE));
-                    })
-                    .show();
+                                .putExtra(com.typheye.wgpro.ui.function.device.AddDeviceActivity.EXTRA_MODE,
+                                        which == 1 ? com.typheye.wgpro.ui.function.device.AddDeviceActivity.MODE_VIRTUAL
+                                                : com.typheye.wgpro.ui.function.device.AddDeviceActivity.MODE_WEARABLE));
+                    }).show();
             return true;
         }
         if (id == R.id.action_settings) {

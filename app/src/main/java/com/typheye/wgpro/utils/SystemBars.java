@@ -210,6 +210,22 @@ public final class SystemBars {
     // 2. 页面层：把系统栏尺寸变成 View 的内边距
     // ------------------------------------------------------------------
 
+    /** 沉浸式会话页复用统一窗口入口；可在恢复前台、焦点和配置变化后重复调用。 */
+    public static void setSessionImmersive(@NonNull Activity activity, boolean immersive) {
+        enableEdgeToEdge(activity);
+        markImmersive(activity.getWindow().getDecorView());
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
+                activity.getWindow(), activity.getWindow().getDecorView());
+        if (immersive) {
+            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            controller.hide(WindowInsetsCompat.Type.systemBars());
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars());
+        }
+        // 重新获取窗口后的系统栏/挖孔位置可能已经变化，通知内容重新读取安全区。
+        ViewCompat.requestApplyInsets(activity.getWindow().getDecorView());
+    }
+
     /** 整页统一适配：内容躲开系统栏，系统栏区域由页面自身背景填充。 */
     public static void applyScreenInsets(@NonNull View root) {
         uncheckedApplyScreenInsets(root, 0, 0);

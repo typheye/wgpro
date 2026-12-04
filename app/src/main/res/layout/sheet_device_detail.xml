@@ -118,41 +118,6 @@
                     android:contentDescription="@null"
                     android:src="@drawable/ic_chevron_right_vector" />
             </LinearLayout>
-            <View
-                android:id="@+id/sheet_device_divider_control_panel"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="?attr/colorOutlineVariant"
-                android:visibility="gone" />
-            <LinearLayout
-                android:id="@+id/sheet_device_control_panel"
-                android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:background="?attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="18dp"
-                android:paddingEnd="14dp"
-                android:visibility="gone">
-                <TextView
-                    android:id="@+id/sheet_device_action_control_panel_label"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="访问控制面板"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_chevron_right_vector" />
-            </LinearLayout>
             <!-- 「穿戴设备」详情页末尾的「显示更多操作」，默认隐藏，仅在该页展示。 -->
             <LinearLayout
                 android:id="@+id/sheet_device_more_group"

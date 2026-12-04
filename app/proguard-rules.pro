@@ -19,3 +19,5 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# FreeRDP JNI uses fixed class names, native method names and callback signatures.
+-keep class com.freerdp.freerdpcore.** { *; }

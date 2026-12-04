@@ -29,8 +29,7 @@ public final class AppState {
      *     <li>{@link #accountLog}：账户/会话状态与应用级系统事件。</li>
      * </ul>
      *
-     * <p>{@link #log()} 仍返回设备日志，兼容 {@code MainActivity.logs} 与内置浏览器
-     * {@code JSKit.GetLogs}（返回结构不变）。
+     * <p>{@link #log()} 仍返回设备日志，兼容 XMS 通信使用的 {@code MainActivity.logs}。
      */
     private final ServiceLog deviceLog = new ServiceLog(400);
     private final ServiceLog pushLog = new ServiceLog(400);

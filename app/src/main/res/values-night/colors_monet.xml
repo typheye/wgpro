@@ -13,7 +13,6 @@
     <color name="monet_on_tertiary">#FF362B4A</color>
     <color name="monet_tertiary_container">#FF4D4162</color>
     <color name="monet_on_tertiary_container">#FFECDCFF</color>
-    <color name="monet_surface">#FF101417</color>
     <color name="monet_on_surface">#FFE0E3E8</color>
     <color name="monet_surface_variant">#FF41474D</color>
     <color name="monet_on_surface_variant">#FFC1C7CE</color>
@@ -23,14 +22,5 @@
     <color name="monet_on_error">#FF690005</color>
     <color name="monet_error_container">#FF93000A</color>
     <color name="monet_on_error_container">#FFFFDAD6</color>
-    <color name="monet_surface_container_lowest">#FF0B0F12</color>
-    <color name="monet_surface_container_low">#FF181C20</color>
-    <color name="monet_surface_container">#FF1C2024</color>
     <color name="monet_surface_container_high">#FF262A2E</color>
-    <color name="monet_surface_container_highest">#FF313539</color>
-    <color name="monet_surface_bright">#FF363A3E</color>
-    <color name="monet_surface_dim">#FF101417</color>
-    <color name="monet_inverse_surface">#FFE0E3E8</color>
-    <color name="monet_inverse_on_surface">#FF2D3135</color>
-    <color name="monet_inverse_primary">#FF29638A</color>
 </resources>

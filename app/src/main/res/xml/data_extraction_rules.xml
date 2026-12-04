@@ -7,6 +7,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="account_secure_prefs.xml"/>
+        <exclude domain="sharedpref" path="remote_hosts_secure.xml"/>
+        <!-- 已下线的车机功能遗留凭据 -->
+        <exclude domain="sharedpref" path="tcar_auth.xml"/>
+        <exclude domain="sharedpref" path="tcar_settings.xml"/>
         <!-- TODO: Use <include> and <exclude> to control what is backed up.
         <include .../>
         <exclude .../>
@@ -14,6 +18,10 @@
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="account_secure_prefs.xml"/>
+        <exclude domain="sharedpref" path="remote_hosts_secure.xml"/>
+        <!-- 已下线的车机功能遗留凭据 -->
+        <exclude domain="sharedpref" path="tcar_auth.xml"/>
+        <exclude domain="sharedpref" path="tcar_settings.xml"/>
     </device-transfer>
     <!--
     <device-transfer>

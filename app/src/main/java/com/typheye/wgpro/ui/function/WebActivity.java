@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
@@ -20,10 +19,8 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -37,15 +34,12 @@ import androidx.preference.PreferenceManager;
 import com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.typheye.wgpro.core.xms.JSKit;
 import com.typheye.wgpro.R;
 import com.typheye.wgpro.ui.main.MainActivity;
 import com.typheye.wgpro.utils.AppUtils;
 import com.typheye.wgpro.utils.tAccUtils;
 
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
@@ -72,7 +66,6 @@ public class WebActivity extends AppCompatActivity {
     private boolean webNetworkDialogVisible;
     private boolean currentPageHadNetworkError;
 
-    private String FLAG;
     /** 网页渲染前的全屏遮罩（登录态同步、首次加载都走它） */
     private android.view.View loadingOverlay;
     /** 遮罩最短显示时长：给"登录同步/数据加载"一个稳定的观感，避免一闪而过。 */
@@ -150,8 +143,6 @@ public class WebActivity extends AppCompatActivity {
         // 标题默认置空：否则会显示 Activity 的 label（R.string.app_name）；加载完成后才填标题。
         if (getSupportActionBar() != null) getSupportActionBar().setTitle("");
 
-        FLAG = getIntent().getStringExtra("FLAG");
-
         if (getIntent().getBooleanExtra("browser_login", false)) {
             tAccUtils.attachBrowserLoginHost(this);
         }
@@ -171,11 +162,11 @@ public class WebActivity extends AppCompatActivity {
         // 从Intent获取URL
         url = getIntent().getStringExtra("URL");
         if (url == null || url.isEmpty()) {
-            url = "file:///android_asset/wait.html";
+            hideLoadingOverlay();
+            com.typheye.wgpro.ui.widget.WGProHint.showError(this, "无法打开网页",
+                    "未提供网页地址。", this::finish);
+            return;
         }
-
-        if (Objects.equals(FLAG, "XMS_WEARABLE"))
-            url = "file:///android_asset/index.html";
 
         // 配置WebView
         initWebView(url);
@@ -284,21 +275,6 @@ public class WebActivity extends AppCompatActivity {
                     Objects.requireNonNull(getSupportActionBar()).setTitle(Uri.parse(url).getHost());
                 } else {
                     Objects.requireNonNull(getSupportActionBar()).setTitle(title);
-                }
-
-                if (Objects.equals(FLAG, "XMS_WEARABLE")) {
-                    // ✅ 在这里获取系统主题并通知前端
-                    boolean isDarkMode = (getResources().getConfiguration().uiMode
-                            & Configuration.UI_MODE_NIGHT_MASK)
-                            == Configuration.UI_MODE_NIGHT_YES;
-                    String jsCode = String.format(
-                            "javascript:window.dispatchEvent(" +
-                                    "  new CustomEvent('systemThemeChange', { detail: { dark: %b } })" +
-                                    ");",
-                            isDarkMode
-                    );
-                    // 根据 API 版本选择执行 JS 的方式
-                    view.evaluateJavascript(jsCode, null);
                 }
             }
 
@@ -434,13 +410,6 @@ public class WebActivity extends AppCompatActivity {
                     mFilePathCallback = null;
                 }
         );
-
-        if (Objects.equals(FLAG, "XMS_WEARABLE")) {
-            webView.addJavascriptInterface(new JSKit(), "androidlib");
-            webView.setWebViewClient(new XMSLocalContentWebViewClient());
-            webView.loadUrl(url);
-            return;
-        }
 
         tAccUtils accUtils = new tAccUtils(this);
         if (accUtils.isLogin()) {
@@ -693,8 +662,7 @@ public class WebActivity extends AppCompatActivity {
      * {@code window.wgproNative.close('动态已发布')} 通知客户端关窗。
      *
      * <p>https 页面里 {@code location.href='wgpro://...'} 不会回调
-     * {@code shouldOverrideUrlLoading}（Chromium 直接拦截未知 scheme），所以用原生桥，
-     * 与内置 XMS 页面的 {@code androidlib} 是同类协议。</p>
+     * {@code shouldOverrideUrlLoading}（Chromium 直接拦截未知 scheme），所以用原生桥。</p>
      */
     private final class WebBridge {
         @JavascriptInterface
@@ -844,48 +812,30 @@ public class WebActivity extends AppCompatActivity {
     }
 
     private void showMoreMenu() {
-        if (Objects.equals(FLAG, "XMS_WEARABLE"))
-            new WGProAlertDialogBuilder(this)
-                    .setTitle("更多")
-                    .setItems(new CharSequence[]{
-                            "刷新",
-                            "退出"
-                    }, (dialog, which) -> {
-                        switch (which) {
-                            case 0: // 刷新
-                                webView.reload();
-                                break;
-                            case 1: // 退出
-                                finish();
-                                break;
-                        }
-                    })
-                    .show();
-        else
-            new WGProAlertDialogBuilder(this)
-                    .setTitle("更多")
-                    .setItems(new CharSequence[]{
-                            "刷新",
-                            "复制链接",
-                            "使用系统浏览器打开",
-                            "退出"
-                    }, (dialog, which) -> {
-                        switch (which) {
-                            case 0: // 刷新
-                                webView.reload();
-                                break;
-                            case 1: // 复制链接
-                                copyToClipboard(webView.getUrl());
-                                break;
-                            case 2: // 使用系统浏览器打开
-                                openInBrowser();
-                                break;
-                            case 3: // 退出
-                                finish();
-                                break;
-                        }
-                    })
-                    .show();
+        new WGProAlertDialogBuilder(this)
+                .setTitle("更多")
+                .setItems(new CharSequence[]{
+                        "刷新",
+                        "复制链接",
+                        "使用系统浏览器打开",
+                        "退出"
+                }, (dialog, which) -> {
+                    switch (which) {
+                        case 0: // 刷新
+                            webView.reload();
+                            break;
+                        case 1: // 复制链接
+                            copyToClipboard(webView.getUrl());
+                            break;
+                        case 2: // 使用系统浏览器打开
+                            openInBrowser();
+                            break;
+                        case 3: // 退出
+                            finish();
+                            break;
+                    }
+                })
+                .show();
     }
 
     private void copyToClipboard(String url) {
@@ -912,42 +862,6 @@ public class WebActivity extends AppCompatActivity {
             webView.loadUrl("about:blank");
 
         super.onDestroy();
-    }
-
-    // 自定义 WebViewClient
-    private class XMSLocalContentWebViewClient extends WebViewClient {
-
-        @Nullable
-        @Override
-        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-            String url = request.getUrl().toString();
-            if (url.startsWith("file:///")) {
-                String assetPath = url.substring(8); // 移除 "file:///"
-                try {
-                    InputStream inputStream = getAssets().open(assetPath);
-                    String mimeType = getMimeType(assetPath);
-                    return new WebResourceResponse(mimeType, "UTF-8", inputStream);
-                } catch (IOException e) {
-                    //e.printStackTrace();
-                    return null;
-                }
-            }
-            return super.shouldInterceptRequest(view, request);
-        }
-
-        private String getMimeType(String url) {
-            if (url.endsWith(".html")) return "text/html";
-            else if (url.endsWith(".js")) return "application/javascript";
-            else if (url.endsWith(".css")) return "text/css";
-            else if (url.endsWith(".png")) return "image/png";
-            else if (url.endsWith(".jpg") || url.endsWith(".jpeg")) return "image/jpeg";
-            else if (url.endsWith(".gif")) return "image/gif";
-            else if (url.endsWith(".svg")) return "image/svg+xml";
-            else if (url.endsWith(".woff")) return "font/woff";
-            else if (url.endsWith(".woff2")) return "font/woff2";
-            else if (url.endsWith(".ttf")) return "font/ttf";
-            else return "text/plain";
-        }
     }
 
 }

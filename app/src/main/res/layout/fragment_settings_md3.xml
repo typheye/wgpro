@@ -80,6 +80,20 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <TextView style="@style/TextAppearance.Material3.LabelLarge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginTop="24dp" android:layout_marginBottom="8dp" android:text="设备" android:textColor="?attr/colorPrimary" />
+        <com.google.android.material.card.MaterialCardView style="@style/Widget.WGPro.Card" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:id="@+id/remote_row_settings" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="72dp" android:gravity="center_vertical" android:paddingStart="20dp" android:paddingEnd="12dp" android:clickable="true" android:focusable="true" android:background="@drawable/bg_remote_row">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_remote_desktop" app:tint="?attr/colorPrimary" android:contentDescription="@null" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="远程桌面" android:textSize="16sp" android:textColor="?attr/colorOnSurface" />
+                        <TextView android:id="@+id/remote_summary_settings" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="设置远程会话的显示、输入与布局" android:textSize="12sp" android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_chevron_right_vector" android:contentDescription="@null" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView android:ellipsize="end" android:maxLines="1" android:id="@+id/label_account" style="@style/TextAppearance.Material3.LabelLarge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_marginTop="24dp" android:layout_marginBottom="8dp" android:text="账户" android:textColor="?attr/colorPrimary" />
 
         <com.google.android.material.card.MaterialCardView android:id="@+id/card_logout" style="@style/Widget.WGPro.Card" android:layout_width="match_parent" android:layout_height="wrap_content">

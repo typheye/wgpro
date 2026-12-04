@@ -1,0 +1,78 @@
+{
+  "origin": "otodone/aosp-app @ 139321c",
+  "freerdp": "3.31.1-dev0 (b2a1214)",
+  "abi": "arm64-v8a",
+  "android_api": 26,
+  "ndk": "29.0.13113456",
+  "cmake": "3.31.6",
+  "features": {
+    "OpenSSL": "4.0.1",
+    "cJSON": "1.7.19",
+    "uriparser": "1.0.2",
+    "OpenH264": "2.6.0",
+    "FFmpeg": false,
+    "Opus": false
+  },
+  "libraries": [
+    {
+      "name": "legacy.so",
+      "bytes": 162536,
+      "sha256": "45b885d8e95c8178c1bc02fbad85444927c856b8e88d28e061324bf95bb58d21",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "libcjson.so",
+      "bytes": 158752,
+      "sha256": "56c7ced0a20553b0b7ce2bccc40cce34a05392d265bd19d66a39bed508e727c4",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "libcrypto.so",
+      "bytes": 6541968,
+      "sha256": "8c11028409c519fb465dee6934a626526fb24127e376cebdb5c38d315041eb7d",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "libfreerdp-android.so",
+      "bytes": 466952,
+      "sha256": "6663b0e776345245da371d05741d843bdac1a8785015c7769472775c5e33b3d6",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "libfreerdp-client3.so",
+      "bytes": 3472744,
+      "sha256": "2b0d628e336de2ce3bb4ad1de1b15b92ab4cf68c0f131e3fd5492ac63a9111d7",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "libfreerdp3.so",
+      "bytes": 20259584,
+      "sha256": "11d9f5b74917c1005b711b42e669d5bb0140becdca3f64e30a6ad4fcb75bfb50",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "libopenh264.so",
+      "bytes": 3021160,
+      "sha256": "2c0e6c2c8573f616b9e57d0fc2b4b4ff35f01393a160201f7c5885596ba45806",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "libssl.so",
+      "bytes": 1259720,
+      "sha256": "51a75e1c2d63999e86cd535d52fa882b1ae6f55ec7e3570112b2b0bf5c89be10",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "liburiparser.so",
+      "bytes": 584344,
+      "sha256": "9c55c499b844a794e1ca1b640fc9982e9e072dbeab17fa8ffa9699d4285c42a3",
+      "pt_load_alignment": "0x4000"
+    },
+    {
+      "name": "libwinpr3.so",
+      "bytes": 6020824,
+      "sha256": "285e5f4faca7634bc3bfb58c350c8e89093fde102519e4aa4e50dc63dc73ced6",
+      "pt_load_alignment": "0x4000"
+    }
+  ]
+}

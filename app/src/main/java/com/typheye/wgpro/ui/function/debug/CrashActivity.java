@@ -5,14 +5,15 @@ import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
-import com.google.android.material.button.MaterialButton;
 import com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder;
 import com.typheye.wgpro.R;
 import com.typheye.wgpro.tApplication;
 import com.typheye.wgpro.ui.SplashActivity;
 import com.typheye.wgpro.utils.AppUtils;
+import com.typheye.wgpro.utils.AppBarBlur;
+import com.typheye.wgpro.utils.BarBlurController;
+import com.typheye.wgpro.utils.SystemBars;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -21,16 +22,16 @@ import java.nio.charset.StandardCharsets;
 
 public class CrashActivity extends AppCompatActivity {
     private TextView tvCrashLog;
+    private BarBlurController blurController;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AppUtils.useScreenCutArea(getWindow(),this);
         setContentView(R.layout.activity_crash);
-        // 固定应用栏改毛玻璃：快照源用不滚动的容器（crash_content_host），滚动在内部 NestedScrollView 上。
-        com.typheye.wgpro.utils.AppBarBlur.installWithScrollContent(this,
-                findViewById(R.id.app_bar_layout), findViewById(R.id.crash_content_host),
-                findViewById(R.id.crash_content));
+        // 顶部留白由应用栏处理；底部只由固定操作栏决定，避免两个回调互相覆盖。
+        blurController = AppBarBlur.install(this, findViewById(R.id.app_bar_layout),
+                findViewById(R.id.crash_content_host));
 
         tvCrashLog = findViewById(R.id.tv_crash_log);
         android.view.View btnRestart = findViewById(R.id.btn_restart);
@@ -65,45 +66,23 @@ public class CrashActivity extends AppCompatActivity {
     private void setupActionsBar() {
         final android.view.View bar = findViewById(R.id.crash_actions_bar);
         final android.view.View blur = findViewById(R.id.crash_actions_blur);
-        final android.view.View photoSource = findViewById(R.id.crash_content_host);
         if (bar == null) return;
-        com.typheye.wgpro.utils.BarBlurController.registerBar(this, bar);
-        final com.typheye.wgpro.utils.BarBlurController[] controller =
-                new com.typheye.wgpro.utils.BarBlurController[1];
-        if (blur instanceof android.widget.ImageView && photoSource != null) {
-            controller[0] = com.typheye.wgpro.utils.BarBlurController.install(this, photoSource,
-                    (android.widget.ImageView) blur);
+        BarBlurController.registerBar(this, bar);
+        if (blur instanceof android.widget.ImageView) {
+            // 与应用栏共用同一份固定内容容器快照，不重复软绘整页。
+            blurController.addBackdrop((android.widget.ImageView) blur);
         }
-        final int baseBottom = bar.getPaddingBottom();
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
-                findViewById(R.id.container), (view, insets) -> {
-                    // 只需要导航栏高度：直接用 navigationBars()，避免系统栏集合里
-                    // 混入其它 insets 把栏位顶得过高（与聊天输入栏观感对齐）
-                    int bottom = insets.getInsets(
-                            androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
-                    bar.setPadding(bar.getPaddingLeft(), bar.getPaddingTop(),
-                            bar.getPaddingRight(), baseBottom + bottom);
-                    return insets;
-                });
+        SystemBars.reserveBottomInset(bar);
         final android.view.View scroll = findViewById(R.id.crash_content);
-        bar.post(() -> {
-            if (scroll != null) {
-                // 内容画到操作栏下面（毛玻璃取景），底部留出操作栏高度，最后一行仍可滚出来
-                scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(),
-                        scroll.getPaddingRight(), bar.getHeight());
+        final Runnable syncScrollBottom = () -> {
+            if (scroll != null && bar.getHeight() > 0) {
+                // 窗口、导航方式或栏高变化后重新校准；只改底部，保留应用栏写入的顶部值。
+                AppBarBlur.padScrollableBottom(scroll, bar.getHeight());
             }
-            // 静态页面没有滚动事件，必须主动要一张快照，否则毛玻璃层一直是空的
-            if (controller[0] != null) controller[0].scheduleUpdate();
-            android.graphics.drawable.Drawable bg = bar.getBackground();
-            android.util.Log.i("WGProBlur", "bar bg=" + (bg == null ? "null"
-                    : (bg instanceof android.graphics.drawable.ColorDrawable
-                    ? String.format("#%08X", ((android.graphics.drawable.ColorDrawable) bg).getColor())
-                    : bg.getClass().getSimpleName()))
-                    + " blurVis=" + blur.getVisibility());
-        });
-        bar.postDelayed(() -> {
-            if (controller[0] != null) controller[0].scheduleUpdate();
-        }, 300L);
+            blurController.scheduleUpdate();
+        };
+        bar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> syncScrollBottom.run());
+        bar.post(syncScrollBottom);
     }
 
     /** 手动上报当前崩溃日志：底部弹窗圆形进度（可取消）+ 真实上传。 */

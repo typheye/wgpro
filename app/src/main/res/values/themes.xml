@@ -45,6 +45,10 @@
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.WGPro.AlertDialog</item>
     </style>
     <style name="Theme.WGProAndroid" parent="Base.Theme.WGProAndroid" />
+    <style name="Theme.WGProAndroid.RemoteSession" parent="Theme.WGProAndroid">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
+    </style>
     <style name="Theme.Splash" parent="Theme.WGProAndroid">
         <item name="android:windowDisablePreview">false</item>
         <item name="android:windowBackground">@color/surface_primary</item>

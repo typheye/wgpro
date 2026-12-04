@@ -72,6 +72,7 @@ public class SettingsActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbar);
 
         setSupportActionBar(toolbar);
+        toolbar.setTitle(currentPageTitle());
         getSupportFragmentManager().addOnBackStackChangedListener(() -> {
             toolbar.setTitle(currentPageTitle());
             invalidateOptionsMenu();
@@ -184,13 +185,22 @@ public class SettingsActivity extends AppCompatActivity {
         int count = getSupportFragmentManager().getBackStackEntryCount();
         if (count == 0) return "设置";
         String name = getSupportFragmentManager().getBackStackEntryAt(count - 1).getName();
-        return "desktop_shortcut".equals(name) ? "快捷菜单" : "关于应用";
+        if ("desktop_shortcut".equals(name)) return "快捷菜单";
+        if ("remote_desktop".equals(name)) return "远程桌面";
+        return "about".equals(name) ? "关于应用" : "设置";
     }
 
     private void openDesktopShortcutPage() {
         AppUtils.applyFragmentTransition(getSupportFragmentManager().beginTransaction())
                 .replace(R.id.settings, new DesktopShortcutFragment())
                 .addToBackStack("desktop_shortcut")
+                .commit();
+    }
+
+    private void openRemoteDesktopPage() {
+        AppUtils.applyFragmentTransition(getSupportFragmentManager().beginTransaction())
+                .replace(R.id.settings, new com.typheye.remote.RemoteDesktopSettingsFragment())
+                .addToBackStack("remote_desktop")
                 .commit();
     }
 
@@ -212,6 +222,8 @@ public class SettingsActivity extends AppCompatActivity {
         public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                                  Bundle savedInstanceState) {
             View view = inflater.inflate(R.layout.fragment_settings_md3, container, false);
+            view.findViewById(R.id.remote_row_settings).setOnClickListener(v ->
+                    ((SettingsActivity) requireActivity()).openRemoteDesktopPage());
             accUtils = new tAccUtils(requireContext());
             accountLabel = view.findViewById(R.id.label_account);
             logoutCard = view.findViewById(R.id.card_logout);
@@ -731,6 +743,9 @@ public class SettingsActivity extends AppCompatActivity {
                 {"Jetpack Security Crypto", "AndroidX", "https://developer.android.com/jetpack/androidx/releases/security"},
                 {"Okio", "Square", "https://github.com/square/okio"},
                 {"gRPC-Java", "gRPC Authors", "https://github.com/grpc/grpc-java"},
+                {"FreeRDP", "FreeRDP Project", "https://www.freerdp.com"},
+                {"OpenSSL", "OpenSSL Project", "https://www.openssl.org"},
+                {"OpenH264", "Cisco", "https://github.com/cisco/openh264"},
                 {"Kotlin", "JetBrains", "https://github.com/JetBrains/kotlin"},
                 {"QEMU", "QEMU Project", "https://www.qemu.org"},
                 {"proot", "Termux", "https://github.com/termux/proot"},
