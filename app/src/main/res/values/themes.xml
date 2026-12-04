@@ -42,9 +42,16 @@
         <!-- 关闭过度滚动/拉伸辉光（Android 10 拉到顶/底的椭圆阴影） -->
         <item name="android:overScrollMode">never</item>
         <item name="android:colorControlHighlight">?attr/colorPrimaryContainer</item>
+        <!-- Activity 转场的根基：删掉这一行，Android 14+ 会退回系统默认的右侧滑入硬切 -->
+        <item name="android:windowAnimationStyle">@style/ActivityAnimation</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.WGPro.AlertDialog</item>
     </style>
     <style name="Theme.WGProAndroid" parent="Base.Theme.WGProAndroid" />
+    <!-- 主界面登场：从全透明淡入，Splash 作底图保持不动，合成真正的交叉淡出。
+         只有被打开的页面自己的 windowAnimationStyle 才决定它怎么进来。 -->
+    <style name="Theme.WGProAndroid.Main" parent="Theme.WGProAndroid">
+        <item name="android:windowAnimationStyle">@style/ActivityAnimation.SplashEnter</item>
+    </style>
     <style name="Theme.WGProAndroid.RemoteSession" parent="Theme.WGProAndroid">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:colorBackground">@android:color/black</item>
@@ -167,6 +174,11 @@
         <item name="android:activityOpenExitAnimation">@anim/fade_out</item>
         <item name="android:activityCloseEnterAnimation">@anim/fade_in</item>
         <item name="android:activityCloseExitAnimation">@anim/fade_out</item>
+    </style>
+    <!-- 主界面专用：进入从 0 淡入（不是 fade_in 的 0.90），离场保持不动 -->
+    <style name="ActivityAnimation.SplashEnter" parent="ActivityAnimation">
+        <item name="android:activityOpenEnterAnimation">@anim/splash_fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/preview_hold</item>
     </style>
     <!-- 图片预览：放大进入 / 缩小退出（不是位移） -->
     <style name="PreviewActivityAnimation" parent="@android:style/Animation.Activity">
