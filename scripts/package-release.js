@@ -29,13 +29,13 @@ const outputRoot =
   path.join(os.homedir(), "Downloads", `vela-wear-output-${buildTimestamp}`);
 
 const commonChangelog = [
-  "统一发布 Vela 3.26.11，覆盖 Watch、Band 与 Band Pro 共 17 款设备。",
-  "修复 Xiaomi Watch S5、Xiaomi Smart Band 11、Xiaomi Smart Band 10 Pro 和 REDMI Watch 6 因启用 Protobuf 编译导致设备重启的问题。",
-  "下载页 Home 与键盘预览图改用 WebP，17 张图片总体积减少约 80%，降低加载等待。",
+  "统一发布 Vela 3.26.12，覆盖 Watch、Band 与 Band Pro 共 17 款设备。",
+  "修复小米手环 9 Pro / 10 Pro（方屏 Band Pro）主页九宫格上划时，标题“腕管Pro”被滚动内容遮挡的问题。",
+  "标题栏与滚动区改为物理分离布局，标题固定显示、列表完整滑动到底，符合 Vela 官方滚动容器规范。",
+  "UI/UX 适配优化：优化方屏设备的标题栏高度与居中显示，滚动到底保留底部留白。",
   "每款设备使用独立设备代号、真实屏幕宽度和设备专属 designWidth 编译。",
   "输入法按实体屏幕宽度重新布局，避免圆屏、方屏和胶囊屏显示残缺。",
   "Watch 与 Band Pro 使用设备代理独立联网，普通 Band 使用手机客户端桥接。",
-  "Band Pro 以 Watch 源码为基线，保留主页双列布局，并裁剪浏览器和音乐播放器。",
   "同步更新设备图标资源、皮肤适配和下载页独立设备发布信息。",
 ];
 

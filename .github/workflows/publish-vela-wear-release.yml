@@ -1,0 +1,105 @@
+name: Publish vela-wear release
+
+on:
+  push:
+    tags:
+      - "vela-wear-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate release artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f dist/release/release.json
+          jq -e '.versionName and .versionCode and (.devices | length == 17)' dist/release/release.json
+          count=$(ls dist/release/*.rpk | wc -l)
+          test "$count" -eq 17
+          sha256sum dist/release/*.rpk > /tmp/SHA256SUMS.local
+          echo "RPK count: $count"
+
+      - name: Create or update GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r '.versionName' dist/release/release.json)
+          code=$(jq -r '.versionCode' dist/release/release.json)
+
+          notes=$(cat <<'EOF'
+          腕管Pro Vela 客户端 3.26.12 正式版，覆盖 Watch、Band 与 Band Pro 共 17 款设备。
+
+          ## 更新内容
+
+          - 修复小米手环 9 Pro / 10 Pro（方屏 Band Pro）主页九宫格上划时，标题「腕管Pro」被滚动内容遮挡的问题。
+          - 标题栏与滚动区改为物理分离布局，标题固定显示、列表完整滑动到底，符合 Vela 官方滚动容器规范。
+          - UI/UX 适配优化：优化方屏设备的标题栏高度与居中显示，滚动到底保留底部留白。
+          - 每款设备使用独立设备代号、真实屏幕宽度和设备专属 designWidth 编译。
+          - 输入法按实体屏幕宽度重新布局，避免圆屏、方屏和胶囊屏显示残缺。
+          - Watch 与 Band Pro 使用设备代理独立联网，普通 Band 使用手机客户端桥接。
+
+          ## 安装说明
+
+          请选择与手表/手环型号完全一致的 RPK（见下表设备代号）。普通手环需要保持腕管Pro手机客户端连接；Watch 和 Band Pro 可直接通过设备代理联网。
+
+          | 设备代号 | 设备 | 屏幕 |
+          |---|---|---|
+          | n62 | Xiaomi Watch S3 | 466×466 圆屏 |
+          | n62lte | Xiaomi Watch S3 eSIM | 466×466 圆屏 |
+          | n62s | Xiaomi Watch S4 Sport | 466×466 圆屏 |
+          | n66cn | Xiaomi Smart Band 9 | 192×490 胶囊屏 |
+          | n66nfc | Xiaomi Smart Band 9 NFC | 192×490 胶囊屏 |
+          | n67cn | Xiaomi Smart Band 9 Pro | 336×480 方屏 |
+          | o62 | Xiaomi Watch S4 | 466×466 圆屏 |
+          | o62lte | Xiaomi Watch S4 eSIM | 466×466 圆屏 |
+          | o63 | Xiaomi Watch S4 41mm | 466×466 圆屏 |
+          | o65 | REDMI Watch 5 | 432×514 方屏 |
+          | o65m | REDMI Watch 5 eSIM | 432×514 方屏 |
+          | o66cn | Xiaomi Smart Band 10 | 212×520 胶囊屏 |
+          | o66nfc | Xiaomi Smart Band 10 NFC | 212×520 胶囊屏 |
+          | p62 | Xiaomi Watch S5 | 480×480 圆屏 |
+          | p65 | REDMI Watch 6 | 432×514 方屏 |
+          | p67cn | Xiaomi Smart Band 10 Pro | 336×480 方屏 |
+          | q66cn | Xiaomi Smart Band 11 | 212×520 胶囊屏 |
+
+          ## 版本信息
+
+          - 版本：3.26.12
+          - versionCode：2612070
+          - 设备数：17
+          EOF
+          )
+
+          args=()
+          while IFS= read -r -d '' f; do
+            args+=("$f#$(basename "$f")")
+          done < <(find dist/release -maxdepth 1 -name '*.rpk' -print0 | sort -z)
+          while IFS= read -r -d '' f; do
+            args+=("$f#$(basename "$f")")
+          done < <(find dist/release -maxdepth 1 \( -name 'SHA256SUMS' -o -name 'release.json' \) -print0 | sort -z)
+
+          pre_args=()
+          case "$version" in
+            *Alpha*|*alpha*|*Beta*|*beta*|*RC*|*rc*) pre_args+=(--prerelease) ;;
+          esac
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${args[@]}" --clobber
+          else
+            gh release create "$TAG" "${args[@]}" \
+              --title "腕管Pro Vela ${version}" \
+              --notes "$notes" \
+              "${pre_args[@]}"
+          fi

@@ -1,8 +1,8 @@
 {
   "package": "com.typheye.wgpro",
   "name": "腕管Pro",
-  "versionName": "3.26.11",
-  "versionCode": 2611150,
+  "versionName": "3.26.12",
+  "versionCode": 2612070,
   "minPlatformVersion": 1200,
   "icon": "/common/mipmap/logo.png",
   "simulationVersion": "default",
