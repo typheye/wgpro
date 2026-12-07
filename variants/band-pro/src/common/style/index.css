@@ -22,8 +22,9 @@
 	height: 15%;
 	display: flex;
 	justify-content: center;
-	align-items: flex-end;
-	padding-bottom: 3px;
+	align-items: center;
+	/* 不透明底色：滚动内容滚上来时不会穿透标题栏盖住应用名 */
+	background-color: black;
 }
 
 .scroll-root {
