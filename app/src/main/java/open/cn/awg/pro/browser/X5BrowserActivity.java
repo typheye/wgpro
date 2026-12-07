@@ -630,8 +630,9 @@ public class X5BrowserActivity extends BaseAwgActivity {
             }
 
             public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-
-                handler.proceed();
+                // 安全修复：不再无条件信任无效证书（可被中间人攻击），改为取消加载并提示用户。
+                handler.cancel();
+                e1.tsk("安全提示", "网站证书无效或不受信任，已停止加载以保护您的数据安全");
             }
 
             public void onPageStarted(WebView view, String url, Bitmap favicon) {

@@ -254,7 +254,8 @@ public class TextTranslateActivity extends BaseAwgActivity {
 
                 public void run() {
 
-                    String url = "http://m.youdao.com/translate";
+                    // 安全修复：翻译内容含用户输入，改用 HTTPS 防止明文传输被窃听或篡改。
+                    String url = "https://m.youdao.com/translate";
 
                     String ok = open.cn.awg.pro.core.NativeHttp.postForm(String.valueOf(url), (String[]) (post), (String) ("utf-8"), (String) (null), java.lang.Boolean.TRUE.equals(true), open.cn.awg.pro.core.NativeHttp.parseHeaderBlock((String) ("User-Agent=Mozilla/5.0 (iPad; U; CPU OS 6_0 like Mac OS X; zh-CN; iPad2)||accept=*/*||accept-language=zh-CN")), open.cn.awg.pro.core.TextValues.intValue(20000, -1), open.cn.awg.pro.core.TextValues.intValue(20000, -1), (String) (null)).bodyForHttp200();
 

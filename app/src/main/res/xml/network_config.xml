@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
+    <!-- 安全修复：默认禁止明文 HTTP，仅对 X5 官方调试页放行（该页无 HTTPS）。 -->
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">debugx5.qq.com</domain>
+    </domain-config>
 </network-security-config>

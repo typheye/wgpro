@@ -111,7 +111,8 @@ public final class X5WebViewCompat {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
-        settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        // 安全修复：禁止 HTTPS 页面加载 HTTP 资源，避免混合内容被中间人注入。
+        settings.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);

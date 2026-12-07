@@ -1,0 +1,82 @@
+name: Publish aosp-wear release
+
+on:
+  push:
+    tags:
+      - "aosp-wear-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate APK metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f app/release/app-release.apk
+          test -f app/release/output-metadata.json
+          jq -e '.elements[0].versionCode and .elements[0].versionName' \
+            app/release/output-metadata.json
+          sha256sum app/release/app-release.apk
+
+      - name: Create or update GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r '.elements[0].versionName' app/release/output-metadata.json)
+          code=$(jq -r '.elements[0].versionCode' app/release/output-metadata.json)
+          asset="wgpro-aosp-wear-${version}-${code}.apk"
+          checksum="${asset}.sha256"
+          cp app/release/app-release.apk "$asset"
+          sha256sum "$asset" > "$checksum"
+
+          notes=$(cat <<'EOF'
+          腕管Pro Android Wear 客户端 5.26.12 正式版。
+
+          ## 更新内容
+
+          - 修复网络安全风险：X5 浏览器不再无条件信任无效证书，证书无效时停止加载并提示用户。
+          - 禁止 HTTPS 页面加载 HTTP 资源，避免混合内容被中间人注入。
+          - 文本翻译请求改用 HTTPS，防止明文传输被窃听或篡改。
+          - 网络安全配置默认禁止明文 HTTP，仅对 X5 官方调试页放行。
+          - UI/UX 适配优化。
+
+          ## 安装包
+
+          - 版本：5.26.12
+          - versionCode：2612070
+          - SHA-256：`6fff1f5d0846354f5639f05ae98e718ad1ec8c676b242e25734603f0fdba4671`
+          EOF
+          )
+
+          pre_args=()
+          case "$version" in
+            *Alpha*|*alpha*|*Beta*|*beta*|*RC*|*rc*)
+              pre_args+=(--prerelease)
+              ;;
+          esac
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "$asset#${asset}" \
+              "$checksum#${checksum}" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              "$asset#${asset}" \
+              "$checksum#${checksum}" \
+              --title "腕管Pro Android Wear ${version}" \
+              --notes "$notes" \
+              "${pre_args[@]}"
+          fi
