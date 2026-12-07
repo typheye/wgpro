@@ -16,30 +16,24 @@
 	height: 150px;
 }
 
+/* 标题栏与 scroll 物理分离、互不重叠：tab 占 15%，scroll 占 85%。
+   Vela 原生 scroll 绘制层级高于普通 div（且不支持 z-index），
+   只要两者区域不重叠，滚动内容就永远进不了标题区。
+   .page 不能用 justify-content:center，否则总高超出时整体上移溢出到 tab。 */
 .tab {
-	position: absolute;
-	top: 0;
-	left: 0;
 	width: 100%;
 	height: 15%;
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	/* 不透明标题栏：绝对定位 + DOM 置于 scroll 之后，绘制层级高于原生 scroll，
-	   上划时滚动内容不会盖住应用名 */
 	background-color: black;
+	flex-shrink: 0;
 }
 
 .scroll-root {
 	width: 100%;
-	height: 100%;
+	height: 85%;
 	flex-direction: column;
-}
-
-/* scroll 顶部占位，避免首屏内容被绝对定位的标题栏遮住 */
-.tab-spacer {
-	width: 100%;
-	height: 15%;
 	flex-shrink: 0;
 }
 
