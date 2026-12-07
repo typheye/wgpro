@@ -9,6 +9,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.util.Log
 import android.view.WindowManager
+import android.widget.Toast
 import com.typheye.wgpro.ui.widget.WGProHint
 import android.view.inputmethod.InputMethodManager
 import androidx.activity.compose.BackHandler
@@ -275,7 +276,7 @@ fun SessionScreen(
                     } else {
                         when (viewModel.quickPasteFromClipboard()) {
                             QuickPasteResult.PASTED ->
-                                showHint(context, R.string.remote_session_quick_paste_done)
+                                showToast(context, R.string.remote_session_quick_paste_done)
                             QuickPasteResult.EMPTY_CLIPBOARD ->
                                 showHint(context, R.string.remote_session_quick_paste_empty)
                             QuickPasteResult.NO_SESSION ->
@@ -480,6 +481,17 @@ private fun showHint(context: Context, stringRes: Int) {
     // 提示 在窗口已销毁/后台限制下可能抛（BadTokenException 等）；提示失败不值得让 App 崩。
     runCatching { WGProHint.show(context, context.getString(stringRes)) }
         .onFailure { Log.w(TAG, "showHint failed", it) }
+}
+
+/**
+ * 快捷粘贴成功用小 Toast 反馈：成功是用户主动触发的瞬时结果，
+ * 不再弹占屏的底部提示弹窗（失败/无会话仍沿用 [showHint] 让用户看清原因）。
+ */
+private fun showToast(context: Context, stringRes: Int) {
+    // 后台限制下 Toast 也可能抛（BadTokenException 等）；反馈失败不值得让 App 崩。
+    runCatching {
+        Toast.makeText(context.applicationContext, context.getString(stringRes), Toast.LENGTH_SHORT).show()
+    }.onFailure { Log.w(TAG, "showToast failed", it) }
 }
 
 /**

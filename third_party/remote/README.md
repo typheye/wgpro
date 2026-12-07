@@ -78,3 +78,37 @@ FREERDP_SOURCE_DIR=/path/to/prepared/FreeRDP bash tools/build-remote-freerdp.sh
 - `AddDeviceActivity` 的远程编辑模式不再设置整窗 `FLAG_SECURE`，保留登录密码对话框自身的安全标记，避免宿主毛玻璃快照受安全窗口标志影响。
 - AddDeviceActivity 恢复前台时按当前明暗配置状态栏及导航栏图标，修正浅色模式反色。
 - Debug 构建、20 项 JVM 单元测试、Android 测试源码编译及原生库检查通过；无真机连接，模糊与系统栏外观仍待设备回归。
+
+## 服务端剪贴板 UTF-8 问题（2026-12-07）
+
+对端为 Linux / GNOME Remote Desktop 且 WinPR >= 3.32.2 时，客户端粘贴中文等
+非 ASCII 文本会以字面量 `\uXXXX` 落到远端剪贴板。根因是服务端仍把
+`text/plain` 当作 UTF-8（3.32.2 起该格式改为转义 ASCII，UTF-8 改用
+`text/plain;charset=utf-8`），客户端发送链路本身没有问题。
+
+服务端临时 shim、上游 MR !455 补丁和验证工具见
+[`tools/remote-clipboard-fix/`](../../tools/remote-clipboard-fix/README.md)。
+
+## 设置行点击反馈颜色（2026-12-07）
+
+设置首页「远程桌面」以及远程设置页、会话菜单里的行，按下时曾出现灰黑色遮罩，
+而其他设置行是主题浅蓝高亮。根因在 `app/src/main/res/drawable/bg_remote_row.xml`：
+
+- 该 drawable 写的是 `android:color="?attr/colorControlHighlight"`，没有 `android:` 前缀，
+  取到的是 AppCompat/Material 的 `colorControlHighlight` 默认值（浅色下 `ripple_material_light`
+  `#1F000000`，即灰黑遮罩）。
+- 应用主题只覆盖了框架属性
+  `<item name="android:colorControlHighlight">?attr/colorPrimaryContainer</item>`；
+  普通设置行使用的 `?attr/selectableItemBackground`（框架 `item_background_material`）
+  读的正是这个框架属性，所以是浅蓝。
+
+修复方式：把 ripple 颜色改为 `?android:attr/colorControlHighlight`，与普通设置行同源；
+mask 圆角同时从 12dp 收到 8dp，与 `Widget.WGPro.Card` 的 `cardCornerRadius` 对齐。
+`fragment_settings_md3.xml`（`remote_row_settings`）、`fragment_remote_settings.xml`（7 行）
+和 `remote_session_menu.xml`（2 行）共用这一个 drawable，无需逐行改背景。
+
+后续新增远程设置行直接复用 `@drawable/bg_remote_row`，不要再自写 ripple 颜色，也不要把
+背景换成 `?attr/selectableItemBackground` 的方形 foreground 水波纹。
+
+验证：`:app:assembleDebug` 通过。改动时本机无 ADB 设备（`AAQO6HCIKZFAWOIF` 未连接），
+真机按下列入口按压比色尚未执行：设置首页远程桌面行 vs 快捷菜单行、远程设置页任一行。

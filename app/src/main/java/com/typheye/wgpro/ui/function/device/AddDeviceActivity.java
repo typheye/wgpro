@@ -86,8 +86,8 @@ public class AddDeviceActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
         toolbar.setTitle(remote ? (getIntent().hasExtra(com.typheye.remote.RemoteDeviceActions.EXTRA_HOST_ID)
                 ? "编辑设备信息" : "添加远程桌面")
-                : other ? "扫描其他设备"
-                : (virtual || create) ? "创建设备" : "添加设备");
+                : other ? "添加其他设备"
+                : (virtual || create) ? "添加模拟设备" : "添加设备");
 
         final android.view.View appBar = findViewById(R.id.app_bar_layout);
         final android.view.View snapshotSource = findViewById(R.id.add_device_content_host);

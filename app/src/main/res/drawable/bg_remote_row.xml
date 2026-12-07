@@ -1,9 +1,18 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/colorControlHighlight">
+<!--
+  远程会话设置行的点击水波纹。
+  颜色必须用 android:colorControlHighlight：本应用在主题里覆盖的是
+  <item name="android:colorControlHighlight">?attr/colorPrimaryContainer</item>，
+  而 ?attr/selectableItemBackground 走的也是这个属性，所以两者颜色一致。
+  若写成不带命名空间的 ?attr/colorControlHighlight，会取到 AppCompat/Material
+  自己的默认值（浅色主题下是 #1F000000 的灰黑遮罩），和设置页其他行对不上。
+  mask 圆角与 Widget.WGPro.Card 的 cardCornerRadius（8dp）保持一致。
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?android:attr/colorControlHighlight">
     <item android:id="@android:id/mask">
         <shape>
             <solid android:color="#FFFFFFFF" />
-            <corners android:radius="12dp" />
+            <corners android:radius="8dp" />
         </shape>
     </item>
 </ripple>

@@ -1201,8 +1201,8 @@ public class MainActivity extends AppCompatActivity {
             boolean otherPage = devices != null && devices.isAdded() && devices.isOtherPage();
             new com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder(this)
                     .setTitle("添加")
-                    .setItems(otherPage ? new CharSequence[]{"扫描其他设备", "远程桌面"}
-                            : new CharSequence[]{"设备", "模拟器"}, (dialog, which) -> {
+                    .setItems(otherPage ? new CharSequence[]{"其他设备", "远程桌面"}
+                            : new CharSequence[]{"设备", "模拟设备"}, (dialog, which) -> {
                         if (otherPage && which == 0) {
                             startActivity(new Intent(this,
                                     com.typheye.wgpro.ui.function.device.AddDeviceActivity.class)
