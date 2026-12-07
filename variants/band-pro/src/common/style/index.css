@@ -1,6 +1,5 @@
 .page {
 	flex-direction: column;
-	justify-content: center;
 	align-items: center;
 	background-color: black;
 }
@@ -18,19 +17,30 @@
 }
 
 .tab {
+	position: absolute;
+	top: 0;
+	left: 0;
 	width: 100%;
 	height: 15%;
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	/* 不透明底色：滚动内容滚上来时不会穿透标题栏盖住应用名 */
+	/* 不透明标题栏：绝对定位 + DOM 置于 scroll 之后，绘制层级高于原生 scroll，
+	   上划时滚动内容不会盖住应用名 */
 	background-color: black;
 }
 
 .scroll-root {
 	width: 100%;
-	height: 85%;
+	height: 100%;
 	flex-direction: column;
+}
+
+/* scroll 顶部占位，避免首屏内容被绝对定位的标题栏遮住 */
+.tab-spacer {
+	width: 100%;
+	height: 15%;
+	flex-shrink: 0;
 }
 
 .scroll-root2 {

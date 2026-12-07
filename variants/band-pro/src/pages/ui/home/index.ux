@@ -1,11 +1,7 @@
 <template>
 	<div class="page" @swipe="right">
-		<div class="tab">
-			<text class="tab-back"></text>
-			<marquee class="tab-text">{{ $t("app.name") }}</marquee>
-			<text class="tab-more"></text>
-		</div>
 		<scroll class="scroll-root" scroll-y="true">
+			<div class="tab-spacer"></div>
 			<div class="wgpro-deflayout" style="margin-top: 10px">
 				<div class="fun-list3">
 					<div
@@ -90,6 +86,11 @@
 				<div class="wgpro-gap-bottom" />
 			</div>
 		</scroll>
+		<div class="tab">
+			<text class="tab-back"></text>
+			<marquee class="tab-text">{{ $t("app.name") }}</marquee>
+			<text class="tab-more"></text>
+		</div>
 	</div>
 </template>
 
