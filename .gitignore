@@ -35,3 +35,6 @@ google-services.json
 # Others
 /keystore
 keystore.properties
+
+# Local agent guidance (contains infra details, must not be published)
+AGENTS.md
