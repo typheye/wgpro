@@ -21,9 +21,14 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 2612070
-        versionName = "3.26.12.Alpha4"
+        versionName = "3.26.12"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        ndk {
+            // 全应用只发 arm64-v8a：FreeRDP、Vela 运行时和依赖库不再打包其他 ABI。
+            abiFilters += "arm64-v8a"
+        }
     }
 
     signingConfigs {
