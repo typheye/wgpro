@@ -307,7 +307,11 @@ public final class SystemBars {
      */
     public static boolean reserveBottomInsetForScroll(@NonNull View pageRoot) {
         markHandled(pageRoot);
-        View scrollable = findScrollableHost(pageRoot);
+        // 同一页面可能同时存在多个滚动容器（列表页保留了旧的 NestedScrollView，真正显示的是 RecyclerView）。
+        // 必须优先把 inset 给「当前可见」的那个，否则可见列表拿不到底部留白，最后一项会被系统导航栏/手势条挡住，
+        // 表现为"滑不到底"。找不到可见的再退回任意一个，保持旧行为。
+        View scrollable = findScrollableHost(pageRoot, true);
+        if (scrollable == null) scrollable = findScrollableHost(pageRoot, false);
         if (scrollable == null) {
             // 分页页（ViewPager2）的底部留白由「每一页自己的列表」补，这里不做整页兜底，
             // 否则会给 ViewPager2 本身加内边距、与页内列表叠加成双重留白。
@@ -353,10 +357,20 @@ public final class SystemBars {
     /** 深度优先找出页面里第一个可滚动容器（会穿过 SwipeRefreshLayout 之类的包装层）。 */
     @Nullable
     private static View findScrollableHost(@NonNull View view) {
+        return findScrollableHost(view, false);
+    }
+
+    /**
+     * 深度优先找可滚动容器。{@code visibleOnly=true} 时跳过 GONE/INVISIBLE 的容器：
+     * 同一布局里若同时存在隐藏的旧滚动视图和真正显示的列表，inset 必须给显示的那个。
+     */
+    @Nullable
+    private static View findScrollableHost(@NonNull View view, boolean visibleOnly) {
         // ViewPager2 不是「内容滚动容器」：不参与底部系统栏内边距。否则会在导航栏那一条
         // 补出页面底色、把内容顶上去（手势条区域本该透明/沉浸）。分页页照关注/粉丝页的做法：
         // 内容铺到屏幕底、手势条悬浮在内容上。
         if (view instanceof androidx.viewpager2.widget.ViewPager2) return null;
+        if (visibleOnly && view.getVisibility() != View.VISIBLE) return null;
         if (isScrollableHost(view)) {
             return view;
         }
@@ -365,7 +379,7 @@ public final class SystemBars {
         }
         ViewGroup group = (ViewGroup) view;
         for (int i = 0; i < group.getChildCount(); i++) {
-            View found = findScrollableHost(group.getChildAt(i));
+            View found = findScrollableHost(group.getChildAt(i), visibleOnly);
             if (found != null) {
                 return found;
             }

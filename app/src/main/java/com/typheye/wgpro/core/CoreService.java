@@ -188,6 +188,11 @@ public class CoreService extends Service implements CoreApi {
     }
 
     @Override
+    public void initInterconnect() {
+        if (deviceEngine != null) deviceEngine.initInterconnect();
+    }
+
+    @Override
     public void markDeviceCandidate(String nodeId, String nodeName) {
         if (deviceEngine != null) deviceEngine.markCandidate(nodeId, nodeName);
     }

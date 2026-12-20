@@ -13,6 +13,9 @@ val keystoreProperties = Properties().apply {
 }
 
 android {
+    // 环境适配：沙箱对项目目录内某些中间产物的原子复制会报 EPERM。
+    // 通过 -PwgproBuildDir=/tmp/... 可把本模块构建输出重定向到临时目录。
+    providers.gradleProperty("wgproBuildDir").orNull?.let { layout.buildDirectory.set(file(it)) }
     namespace = "com.typheye.wgpro"
     compileSdk = 36
 
@@ -20,8 +23,8 @@ android {
         applicationId = "com.typheye.wgpro"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2612070
-        versionName = "3.26.12"
+        versionCode = 2612200
+        versionName = "3.26.12.Patch1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

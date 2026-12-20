@@ -26,6 +26,7 @@ import com.typheye.wgpro.ui.function.account.UserDetailActivity;
 import com.typheye.wgpro.ui.widget.WGProAlertDialogBuilder;
 import com.typheye.wgpro.ui.widget.BadgeFactory;
 import com.typheye.wgpro.utils.ImageCache;
+import com.typheye.wgpro.utils.TimeLabels;
 import com.typheye.wgpro.utils.tAccUtils;
 
 import org.json.JSONArray;
@@ -34,10 +35,7 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 
 import okhttp3.Call;
@@ -158,11 +156,19 @@ public final class DynamicCardFactory {
         JSONArray media = item.optJSONArray("media");
         JSONObject firstMedia = media == null ? null : media.optJSONObject(0);
         if (firstMedia != null) {
-            ImageView image = new ImageView(context); image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(context, 190));
-            p.topMargin = dp(context, 12); body.addView(image, p);
-            loadImage(context, firstMedia.optString("thumbnail_url", firstMedia.optString("original_url", "")),
-                    image, null, null);
+            // 服务端对未生成缩略图的动态返回 thumbnail_url: ""，optString 的默认值不会命中空串，
+            // 必须显式回退到 original_url；否则卡片只留一块空白图位，详情页却能正常显示。
+            String coverUrl = firstMedia.optString("thumbnail_url", "").trim();
+            if (coverUrl.isEmpty()) coverUrl = firstMedia.optString("original_url", "").trim();
+            if (!coverUrl.isEmpty()) {
+                ImageView image = new ImageView(context); image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(context, 190));
+                p.topMargin = dp(context, 12); body.addView(image, p);
+                // 列表卡只有 190dp 高，且服务端没有缩略图时会回退到原图；
+                // 按显示高度采样解码，避免一屏多张原图把内存撑爆（详情页仍按原尺寸加载）。
+                ImageCache.loadSized(context, coverUrl, image, dp(context, 190),
+                        () -> image.setVisibility(View.VISIBLE));
+            }
         }
 
         LinearLayout actions = new LinearLayout(context); actions.setGravity(Gravity.CENTER_VERTICAL);
@@ -320,15 +326,10 @@ public final class DynamicCardFactory {
     }
 
     public static String relativeTime(String raw) {
-        try {
-            Date date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).parse(raw);
-            long seconds = Math.max(0, (System.currentTimeMillis() - date.getTime()) / 1000);
-            if (seconds < 60) return "刚刚";
-            if (seconds < 3600) return seconds / 60 + " 分钟前";
-            if (seconds < 86400) return seconds / 3600 + " 小时前";
-            if (seconds < 2592000L) return seconds / 86400 + " 天前";
-        } catch (Exception ignored) { }
-        return raw == null || raw.isEmpty() ? "未知时间" : raw;
+        if (raw == null || raw.trim().isEmpty()) return "未知时间";
+        // 统一走 TimeLabels：除 yyyy-MM-dd HH:mm:ss 外还能解析 ISO8601 / 秒级时间戳，
+        // 超出短时间范围时按「今天/昨天/M月d日」显示，避免详情里渗出原始时间戳。
+        return TimeLabels.shortTime(raw);
     }
 
     public static void showActions(Context context, JSONObject item, View card) {

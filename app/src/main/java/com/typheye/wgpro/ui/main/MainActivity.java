@@ -129,6 +129,10 @@ public class MainActivity extends AppCompatActivity {
             if (service instanceof CoreService.LocalBinder) {
                 coreApi = ((CoreService.LocalBinder) service).api();
                 coreApi.requestAccountRefresh();
+                // 主动触发一次互联初始化：让米体把本应用登记进「装置授权管理」。
+                // 不能只依赖 DeviceEngine 的定时探测——那条路径有蓝牙字段/二次连接校验，
+                // 且 nodeId 不变时直接 return，可能一直走不到权限申请。
+                coreApi.initInterconnect();
             }
         }
 
@@ -301,6 +305,9 @@ public class MainActivity extends AppCompatActivity {
         rootBackCallback.setEnabled(true);
         invalidateOptionsMenu();
         startServicesIfNeeded();
+        // 回到前台时再主动触发一次互联登记：启动时手表可能还没连上米体，
+        // 等用户在米体里连好表再切回本应用，这次就能拿到节点并申请权限。
+        if (coreApi != null) coreApi.initInterconnect();
         refreshFromServices();
         maybeWarnNotificationChannel();
         consumePendingGrantRequest();

@@ -16,6 +16,9 @@ public interface CoreApi {
     /** 重新探测穿戴设备连接。 */
     void reconnectWearable();
 
+    /** 主动触发一次互联初始化（向米体申请 DEVICE_MANAGER 权限以登记本应用）。 */
+    void initInterconnect();
+
     /** 扫描页发现设备时同步设备状态。 */
     void markDeviceCandidate(String nodeId, String nodeName);
 

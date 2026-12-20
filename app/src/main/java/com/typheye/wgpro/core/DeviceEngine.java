@@ -21,6 +21,8 @@ import com.xiaomi.xms.wearable.message.MessageApi;
 import com.xiaomi.xms.wearable.message.OnMessageReceivedListener;
 import com.xiaomi.xms.wearable.node.Node;
 import com.xiaomi.xms.wearable.node.NodeApi;
+import com.xiaomi.xms.wearable.service.OnServiceConnectionListener;
+import com.xiaomi.xms.wearable.service.ServiceApi;
 
 /**
  * 穿戴设备引擎（原 MainActivity 的 XMS 逻辑）。
@@ -40,6 +42,7 @@ final class DeviceEngine implements InterconnectLogic.MessageSender {
     private NodeApi nodeApi;
     private AuthApi authApi;
     private MessageApi messageApi;
+    private ServiceApi serviceApi;
     private String connectedNodeId = "";
     private int consecutiveDisconnectedProbes;
     private boolean inFlight;
@@ -53,6 +56,37 @@ final class DeviceEngine implements InterconnectLogic.MessageSender {
             handler.postDelayed(this, PROBE_INTERVAL_MS);
         }
     };
+
+    /**
+     * 小米运动健康 XMS_WEARABLE_SERVICE 的连接状态。
+     *
+     * SDK 是按需绑定服务的：只有 App 主动拿到某个 Api 时才会 bind。
+     * 之前只在「已发现设备节点」后才 checkPermission，手表/米体没连上时
+     * 一次都不会绑定服务，小米运动健康的「装置授权管理」里就看不到本应用。
+     * 注册这个监听器（无需任何权限）可让 App 启动即绑定服务并被米体识别，
+     * 同时把 mifitness_connected 修正为真实的服务连接状态。
+     */
+    private final OnServiceConnectionListener serviceConnectionListener =
+            new OnServiceConnectionListener() {
+                @Override
+                public void onServiceConnected() {
+                    handler.post(() -> {
+                        params.mifitness_connected = true;
+                        publish();
+                        AppState.get().addLog("小米运动健康服务已连接");
+                    });
+                }
+
+                @Override
+                public void onServiceDisconnected() {
+                    handler.post(() -> {
+                        params.mifitness_connected = false;
+                        params.device_permission = false;
+                        publish();
+                        AppState.get().addLog("小米运动健康服务已断开");
+                    });
+                }
+            };
 
     DeviceEngine(Context context) {
         this.context = context.getApplicationContext();
@@ -72,6 +106,13 @@ final class DeviceEngine implements InterconnectLogic.MessageSender {
         nodeApi = Wearable.getNodeApi(context);
         authApi = Wearable.getAuthApi(context);
         messageApi = Wearable.getMessageApi(context);
+        // 启动即绑定小米运动健康服务，确保「装置授权管理」能识别到本应用。
+        serviceApi = Wearable.getServiceApi(context);
+        try {
+            serviceApi.registerServiceConnectionListener(serviceConnectionListener);
+        } catch (Exception e) {
+            AppState.get().addLog("注册米体服务监听失败：" + e.getMessage());
+        }
         // 兼容镜像：InterconnectLogic 仍在读 MainActivity 的静态字段
         MainActivity.nodeApi = nodeApi;
         MainActivity.authApi = authApi;
@@ -92,6 +133,12 @@ final class DeviceEngine implements InterconnectLogic.MessageSender {
             } catch (Exception ignored) {
             }
         }
+        if (serviceApi != null) {
+            try {
+                serviceApi.unregisterServiceConnectionListener(serviceConnectionListener);
+            } catch (Exception ignored) {
+            }
+        }
         InterconnectLogic.setMessageSender(null);
     }
 
@@ -103,6 +150,43 @@ final class DeviceEngine implements InterconnectLogic.MessageSender {
         consecutiveDisconnectedProbes = 0;
         handler.removeCallbacks(tick);
         handler.post(tick);
+    }
+
+    /**
+     * 主动初始化互联登记（由 MainActivity 在启动时调用一次）。
+     *
+     * 小米运动健康「装置授权管理」是在第三方 App 调用
+     * {@code AuthApi.requestPermission(nodeId, DEVICE_MANAGER, NOTIFY)} 时把本应用登记进去的。
+     * 定时探测 probe() 里有两道拦截（蓝牙字段判断、query(ITEM_CONNECTION).isConnected 二次校验）
+     * 且 nodeId 未变化时直接 return，可能让这条申请路径一直走不到，米体里就看不到本应用。
+     * 这里绕过这些拦截，直接问米体要连接节点并申请权限，行为对齐最初版本的 initWearableApi()。
+     */
+    void initInterconnect() {
+        if (!running || nodeApi == null || authApi == null) {
+            AppState.get().addLog("主动初始化互联：Api 未就绪，跳过");
+            return;
+        }
+        AppState.get().addLog("主动初始化互联：查询已连接设备");
+        nodeApi.getConnectedNodes()
+                .addOnSuccessListener(nodes -> {
+                    if (nodes == null || nodes.isEmpty()) {
+                        AppState.get().addLog("主动初始化互联：暂无已连接设备");
+                        return;
+                    }
+                    Node node = nodes.get(0);
+                    AppState.get().addLog("主动初始化互联：发现节点 " + node.name);
+                    authApi.requestPermission(node.id,
+                                    Permission.DEVICE_MANAGER, Permission.NOTIFY)
+                            .addOnSuccessListener(granted -> {
+                                params.device_permission = true;
+                                publish();
+                                AppState.get().addLog("主动初始化互联：米体权限登记成功");
+                            })
+                            .addOnFailureListener(error -> AppState.get()
+                                    .addLog("主动初始化互联：权限申请失败 " + error.getMessage()));
+                })
+                .addOnFailureListener(error -> AppState.get()
+                        .addLog("主动初始化互联：查询节点失败 " + error.getMessage()));
     }
 
     /** 扫描页发现设备时同步状态（原 AddDeviceActivity 直接改 MainActivity.current_params）。 */
@@ -185,7 +269,6 @@ final class DeviceEngine implements InterconnectLogic.MessageSender {
         if (authApi == null) return;
         authApi.checkPermission(node.id, Permission.DEVICE_MANAGER)
                 .addOnSuccessListener(granted -> {
-                    params.mifitness_connected = true;
                     AppState.get().addLog("checkPermission: Permission.DEVICE_MANAGER状态为" + granted);
                     authApi.requestPermission(connectedNodeId,
                                     Permission.DEVICE_MANAGER, Permission.NOTIFY)
@@ -227,7 +310,6 @@ final class DeviceEngine implements InterconnectLogic.MessageSender {
         params.connected_device_id = "";
         params.connected_device_platform = "";
         params.connected_since = 0L;
-        params.mifitness_connected = false;
         params.device_permission = false;
         int databaseChanges;
         try (DeviceDatabase deviceDb = new DeviceDatabase(context)) {

@@ -104,6 +104,11 @@ public class CloudListFragment extends Fragment {
     private int pagedPage = 1;
     private boolean pagedHasMore;
     private boolean pagedLoading;
+    /** 通知页（收件箱）：会话按页加载。系统消息只聚合一次，会话行可无限翻页。 */
+    private int inboxPage = 1;
+    private boolean inboxHasMore;
+    private boolean inboxLoading;
+    private static final int INBOX_PAGE_SIZE = 20;
     /** 所有列表都用 RecyclerView 复用视图（双向窗口），避免任意列表变长后 View 数量无限增长。 */
     private androidx.recyclerview.widget.RecyclerView contactRecycler;
     private CloudAdapter contactAdapter;
@@ -210,6 +215,17 @@ public class CloudListFragment extends Fragment {
                     }
                     return;
                 }
+                if (MODE_NOTIFICATIONS.equals(mode)) {
+                    if (!inboxHasMore || inboxLoading || contactAdapter == null) return;
+                    RecyclerView.LayoutManager manager = view.getLayoutManager();
+                    if (!(manager instanceof androidx.recyclerview.widget.LinearLayoutManager)) return;
+                    if (((androidx.recyclerview.widget.LinearLayoutManager) manager)
+                            .findLastVisibleItemPosition() >= contactAdapter.size() - 4) {
+                        loadInboxPage(inboxPage + 1, true,
+                                android.os.SystemClock.uptimeMillis(), requestGeneration);
+                    }
+                    return;
+                }
                 if (!pagedMode || !pagedHasMore || pagedLoading || contactAdapter == null) return;
                 RecyclerView.LayoutManager manager = view.getLayoutManager();
                 if (!(manager instanceof androidx.recyclerview.widget.LinearLayoutManager)) return;
@@ -247,9 +263,24 @@ public class CloudListFragment extends Fragment {
         return root;
     }
 
+    @Override public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (contactRecycler != null && contactRecycler.getLayoutManager() != null) {
+            outState.putParcelable("cloud_list_scroll_state",
+                    contactRecycler.getLayoutManager().onSaveInstanceState());
+        }
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
+        // 配置变化/进程回收后恢复滚动进度；Activity 栈回退走 onResume 不再重载，位置天然保留。
+        if (state != null && contactRecycler != null && contactRecycler.getLayoutManager() != null) {
+            android.os.Parcelable scrollState = state.getParcelable("cloud_list_scroll_state");
+            if (scrollState != null) {
+                contactRecycler.getLayoutManager().onRestoreInstanceState(scrollState);
+            }
+        }
         com.typheye.wgpro.core.state.ContentStatsStore.get().revision().observe(
                 getViewLifecycleOwner(), revision -> {
                     if (renderedItems == null || !isAdded()) return;
@@ -264,13 +295,11 @@ public class CloudListFragment extends Fragment {
     @Override public void onResume() {
         super.onResume();
         if (MODE_NOTIFICATIONS.equals(mode) || MODE_CONVERSATIONS.equals(mode)) {
+            // 会话行的最新消息/未读由本地库增量刷新；不再无条件 load() 整表重载，
+            // 否则返回前台会丢弃已翻页数据并把滚动位置重置到顶部。
             refreshConversationPreviewsFromLocal();
         }
-        if (loadedOnce && !skipNextResumeReload) {
-            // 回到前台重新拉取时同样走下拉刷新加载态
-            refresh.post(() -> { if (isAdded() && refresh != null) refresh.setRefreshing(true); });
-            load();
-        }
+        // 保留字段供显式 reload 场景使用；onResume 已不再触发 load，这里复位即可。
         skipNextResumeReload = false;
     }
 
@@ -624,10 +653,17 @@ public class CloudListFragment extends Fragment {
             return;
         }
         if (MODE_NOTIFICATIONS.equals(mode)) {
+            inboxPage = 1;
+            inboxHasMore = false;
+            inboxLoading = false;
+            // 下拉刷新要丢弃已翻页的历史行，强制 render 重建，不能被签名去重跳过。
+            lastRenderSignature = null;
             loadInbox(started, generation, query);
             return;
         }
         if (MODE_SEARCH.equals(mode)) {
+            // 搜索刷新/重进必须重建：否则旧翻页行会被签名去重留下，再翻页就重复。
+            lastRenderSignature = null;
             loadSearch(started, generation);
             return;
         }
@@ -700,17 +736,23 @@ public class CloudListFragment extends Fragment {
             @Override public void onSuccess(@NonNull JSONObject json) {
                 JSONArray items = json.optJSONArray("items");
                 JSONArray result = items == null ? new JSONArray() : items;
-                searchLoading = false;
-                searchPage = page;
-                searchHasMore = page < json.optInt("pages", page);
+                int resultPage = page;
+                boolean hasMore = page < json.optInt("pages", page);
                 tagHighlight(result);
+                // 状态更新必须和数据落盘同一个 Runnable：否则 onSuccess 到 postDelayed 之间的窗口里
+                // searchLoading 已是 false、searchPage 已前进，快速滚动会重复请求已加载页 → 重复行。
                 completeAfter(started, generation, () -> {
+                    searchPage = resultPage;
+                    searchHasMore = hasMore;
                     if (append) appendItems(result); else render(result);
+                    searchLoading = false;
                 });
             }
             @Override public void onError(int code, @NonNull String message) {
-                searchLoading = false;
-                completeAfter(started, generation, () -> showSearchFailure(append));
+                completeAfter(started, generation, () -> {
+                    showSearchFailure(append);
+                    searchLoading = false;
+                });
             }
         });
     }
@@ -724,17 +766,21 @@ public class CloudListFragment extends Fragment {
             @Override public void onSuccess(@NonNull JSONObject json) {
                 JSONArray items = json.optJSONArray("items");
                 JSONArray result = items == null ? new JSONArray() : items;
-                searchLoading = false;
-                searchPage = page;
-                searchHasMore = page < json.optInt("pages", page);
+                int resultPage = page;
+                boolean hasMore = page < json.optInt("pages", page);
                 tagHighlight(result);
                 completeAfter(started, generation, () -> {
+                    searchPage = resultPage;
+                    searchHasMore = hasMore;
                     if (append) appendItems(result); else render(result);
+                    searchLoading = false;
                 });
             }
             @Override public void onError(int code, @NonNull String message) {
-                searchLoading = false;
-                completeAfter(started, generation, () -> showSearchFailure(append));
+                completeAfter(started, generation, () -> {
+                    showSearchFailure(append);
+                    searchLoading = false;
+                });
             }
         });
     }
@@ -750,17 +796,21 @@ public class CloudListFragment extends Fragment {
                 if (list == null) list = json.optJSONArray("apps");
                 if (list == null) list = json.optJSONArray("data");
                 JSONArray result = list == null ? new JSONArray() : list;
-                searchLoading = false;
-                searchPage = page;
-                searchHasMore = page < json.optInt("totalPages", json.optInt("pages", page));
+                int resultPage = page;
+                boolean hasMore = page < json.optInt("totalPages", json.optInt("pages", page));
                 tagHighlight(result);
                 completeAfter(started, generation, () -> {
+                    searchPage = resultPage;
+                    searchHasMore = hasMore;
                     if (append) appendItems(result); else render(result);
+                    searchLoading = false;
                 });
             }
             @Override public void onError(int code, @NonNull String message) {
-                searchLoading = false;
-                completeAfter(started, generation, () -> showSearchFailure(append));
+                completeAfter(started, generation, () -> {
+                    showSearchFailure(append);
+                    searchLoading = false;
+                });
             }
         });
     }
@@ -812,19 +862,50 @@ public class CloudListFragment extends Fragment {
         }
     }
 
+    /** 通知页首屏：系统消息（聚合为一行）+ 第一页会话。 */
     private void loadInbox(long started, int generation, Map<String, String> page) {
         JSONArray[] results = {null, null};
         int[] unreadCounts = {0, 0};
+        int[] pages = {0, 0};
         String[] failure = {null};
         java.util.concurrent.atomic.AtomicInteger pending = new java.util.concurrent.atomic.AtomicInteger(2);
-        tAccUtils.JsonCallback notifications = inboxCallback(0, results, unreadCounts, failure, pending, started, generation);
-        tAccUtils.JsonCallback conversations = inboxCallback(1, results, unreadCounts, failure, pending, started, generation);
+        tAccUtils.JsonCallback notifications = inboxCallback(0, results, unreadCounts, pages, failure, pending, started, generation);
+        tAccUtils.JsonCallback conversations = inboxCallback(1, results, unreadCounts, pages, failure, pending, started, generation);
         account.getV2Json("notifications2", new LinkedHashMap<>(page), true, notifications);
         account.getV2Json("conversations2", new LinkedHashMap<>(page), true, conversations);
     }
 
+    /** 通知页翻页：只拉下一页会话（系统消息行已在首屏聚合，不能重复插入）。 */
+    private void loadInboxPage(final int page, final boolean append, long started, int generation) {
+        if (!append) { inboxPage = 1; inboxHasMore = false; inboxLoading = false; return; }
+        inboxLoading = true;
+        notifyContactFooter();
+        Map<String, String> query = new LinkedHashMap<>();
+        query.put("page", String.valueOf(page));
+        query.put("size", String.valueOf(INBOX_PAGE_SIZE));
+        account.getV2Json("conversations2", query, true, new tAccUtils.JsonCallback() {
+            @Override public void onSuccess(@NonNull JSONObject json) {
+                JSONArray items = json.optJSONArray("items");
+                JSONArray pageItems = items == null ? new JSONArray() : items;
+                inboxPage = Math.max(1, json.optInt("page", page));
+                inboxHasMore = pageItems.length() > 0 && json.optInt("pages", page) > inboxPage;
+                inboxLoading = false;
+                completeAfter(started, generation, () -> {
+                    JSONArray rows = new JSONArray();
+                    appendInboxItems(rows, pageItems);
+                    appendItems(rows);
+                    notifyContactFooter();
+                });
+            }
+            @Override public void onError(int code, @NonNull String message) {
+                inboxLoading = false;
+                notifyContactFooter();
+            }
+        });
+    }
+
     private tAccUtils.JsonCallback inboxCallback(int index, JSONArray[] results, int[] unreadCounts,
-                                                  String[] failure,
+                                                  int[] pages, String[] failure,
                                                   java.util.concurrent.atomic.AtomicInteger pending,
                                                   long started, int generation) {
         return new tAccUtils.JsonCallback() {
@@ -833,26 +914,33 @@ public class CloudListFragment extends Fragment {
                 unreadCounts[index] = index == 0
                         ? json.optInt("unread_count", 0)
                         : json.optInt("unread_total", 0);
-                finishInboxIfReady(results, unreadCounts, failure, pending, started, generation);
+                pages[index] = json.optInt("pages", 0);
+                finishInboxIfReady(results, unreadCounts, pages, failure, pending, started, generation);
             }
             @Override public void onError(int code, @NonNull String message) {
                 failure[0] = message; results[index] = new JSONArray();
-                finishInboxIfReady(results, unreadCounts, failure, pending, started, generation);
+                finishInboxIfReady(results, unreadCounts, pages, failure, pending, started, generation);
             }
         };
     }
 
-    private void finishInboxIfReady(JSONArray[] results, int[] unreadCounts, String[] failure,
+    private void finishInboxIfReady(JSONArray[] results, int[] unreadCounts, int[] pages,
+                                    String[] failure,
                                     java.util.concurrent.atomic.AtomicInteger pending,
                                     long started, int generation) {
         if (pending.decrementAndGet() != 0) return;
+        inboxPage = 1;
+        inboxHasMore = pages[1] > 1;
         JSONArray combined = new JSONArray();
         appendSystemMessage(combined, results[0], unreadCounts[0]);
         appendInboxItems(combined, results[1]);
         if (combined.length() == 0 && failure[0] != null) {
             completeAfter(started, generation, () -> showState(failure[0]));
         } else {
-            completeAfter(started, generation, () -> render(combined));
+            completeAfter(started, generation, () -> {
+                render(combined);
+                notifyContactFooter();
+            });
         }
     }
 
@@ -1100,7 +1188,14 @@ public class CloudListFragment extends Fragment {
                     .append(item.optString("is_collected", "")).append('\u0001')
                     .append(item.optString("version_name", "")).append('\u0001')
                     .append(item.optString("updated_at", "")).append('\u0001')
-                    .append(item.optString("unread_count", "")).append('\n');
+                    .append(item.optString("unread_count", "")).append('\u0001')
+                    // 用户/联系人行没有 id/content 等字段，缺了这些会让签名退化成"纯计数"：
+                    // 刷新或换页后条数不变就误判为"数据没变"而跳过重建，旧行残留 → 重复结果。
+                    .append(item.optString("uid", "")).append('\u0001')
+                    .append(item.optString("peer_uid", "")).append('\u0001')
+                    .append(item.optString("actor_uid", "")).append('\u0001')
+                    .append(item.optString("nick", "")).append('\u0001')
+                    .append(item.optString("nickname", "")).append('\n');
         }
         return sb.toString();
     }
@@ -1960,9 +2055,31 @@ public class CloudListFragment extends Fragment {
 
         void addItems(java.util.List<JSONObject> more) {
             if (more.isEmpty()) return;
+            // 搜索翻页兜底去重：上游若重复请求同一页，不让相同身份的行落进列表。
+            // 只在搜索模式启用——通知会话行的身份是 peer_uid（itemIdentity 不覆盖），
+            // 全局去重会把它们误判为同一行；身份为空的行也一律保留，避免误删。
+            java.util.List<JSONObject> fresh = more;
+            if (MODE_SEARCH.equals(mode)) {
+                java.util.HashSet<String> seen = new java.util.HashSet<>();
+                for (JSONObject existing : items) {
+                    String identity = itemIdentity(existing);
+                    if (!isEmptyIdentity(identity)) seen.add(identity);
+                }
+                fresh = new java.util.ArrayList<>();
+                for (JSONObject item : more) {
+                    String identity = itemIdentity(item);
+                    if (isEmptyIdentity(identity) || seen.add(identity)) fresh.add(item);
+                }
+            }
+            if (fresh.isEmpty()) return;
             int from = items.size();
-            items.addAll(more);
-            notifyItemRangeInserted(from, more.size());
+            items.addAll(fresh);
+            notifyItemRangeInserted(from, fresh.size());
+        }
+
+        private boolean isEmptyIdentity(String identity) {
+            int colon = identity.indexOf(':');
+            return colon < 0 || identity.substring(colon + 1).isEmpty();
         }
 
         void removeItem(JSONObject target) {
@@ -1974,7 +2091,7 @@ public class CloudListFragment extends Fragment {
         }
 
         @Override public int getItemCount() {
-            boolean footer = pagedMode || MODE_SEARCH.equals(mode);
+            boolean footer = pagedMode || MODE_SEARCH.equals(mode) || MODE_NOTIFICATIONS.equals(mode);
             return items.size() + (footer ? 1 : 0);
         }
 
@@ -2025,8 +2142,18 @@ public class CloudListFragment extends Fragment {
                         footer.setLayoutParams(stagger);
                     }
                 }
-                boolean loading = pagedMode ? pagedLoading : searchLoading;
-                boolean hasMore = pagedMode ? pagedHasMore : searchHasMore;
+                boolean loading;
+                boolean hasMore;
+                if (MODE_NOTIFICATIONS.equals(mode)) {
+                    loading = inboxLoading;
+                    hasMore = inboxHasMore;
+                } else if (pagedMode) {
+                    loading = pagedLoading;
+                    hasMore = pagedHasMore;
+                } else {
+                    loading = searchLoading;
+                    hasMore = searchHasMore;
+                }
                 boolean show = !items.isEmpty() && (loading || !hasMore);
                 footer.setVisibility(show ? View.VISIBLE : View.GONE);
                 footer.setText(loading ? "正在加载…" : "没有更多了");

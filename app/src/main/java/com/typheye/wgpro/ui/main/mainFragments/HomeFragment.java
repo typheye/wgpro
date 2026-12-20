@@ -434,7 +434,18 @@ public class HomeFragment extends Fragment {
         loadedAnnouncement = first;
         announcementText.setText("公告  " + first.optString("title", first.optString("content")));
         announcement.setVisibility(View.VISIBLE);
-        announcement.setOnClickListener(v -> showJsonDetail("公告", first));
+        // 与轮播图的 announcement 标记共用同一套详情弹窗：
+        // 列表接口只给 summary，必须按 id 拉 announcement_detail2 才能拿到完整 content。
+        announcement.setOnClickListener(v -> openAnnouncement(first));
+    }
+
+    private void openAnnouncement(@NonNull JSONObject seed) {
+        String id = seed.optString("id", "").trim();
+        if (!id.isEmpty()) {
+            openAnnouncementById(id, seed);
+            return;
+        }
+        showAnnouncement(seed, seed);
     }
 
     private void renderDynamics(@NonNull JSONArray list) {

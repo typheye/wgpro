@@ -421,14 +421,18 @@ public class UserDetailActivity extends AppCompatActivity {
         if (row == null || icons == null || text == null) return;
         if (!info.optString("badge_type", "").trim().isEmpty()) {
             BadgeFactory.bindProfileRow(this, info, icons, text, row, BadgeFactory.badgeColor(info));
-            return;
+            // badge_type 存在但客户端不识别时（例如 bot），徽标行会被隐藏；
+            // 此时回退显示 UID 气泡，避免个人信息行整块消失。
+            if (row.getVisibility() != View.GONE) return;
         }
         icons.removeAllViews();
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.ic_person_vector);
         icon.setImageTintList(ColorStateList.valueOf(Color.WHITE));
         icons.addView(icon, new LinearLayout.LayoutParams(dp(18), dp(18)));
-        text.setText("UID " + info.optString("uid", targetUid));
+        String uid = info.optString("uid", "").trim();
+        if (uid.isEmpty()) uid = targetUid;
+        text.setText("UID " + uid);
         row.setVisibility(View.VISIBLE);
     }
 
