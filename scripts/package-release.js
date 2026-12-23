@@ -29,14 +29,13 @@ const outputRoot =
   path.join(os.homedir(), "Downloads", `vela-wear-output-${buildTimestamp}`);
 
 const commonChangelog = [
-  "统一发布 Vela 3.26.12，覆盖 Watch、Band 与 Band Pro 共 17 款设备。",
-  "修复小米手环 9 Pro / 10 Pro（方屏 Band Pro）主页九宫格上划时，标题“腕管Pro”被滚动内容遮挡的问题。",
-  "标题栏与滚动区改为物理分离布局，标题固定显示、列表完整滑动到底，符合 Vela 官方滚动容器规范。",
-  "UI/UX 适配优化：优化方屏设备的标题栏高度与居中显示，滚动到底保留底部留白。",
-  "每款设备使用独立设备代号、真实屏幕宽度和设备专属 designWidth 编译。",
-  "输入法按实体屏幕宽度重新布局，避免圆屏、方屏和胶囊屏显示残缺。",
-  "Watch 与 Band Pro 使用设备代理独立联网，普通 Band 使用手机客户端桥接。",
-  "同步更新设备图标资源、皮肤适配和下载页独立设备发布信息。",
+  "发布 Vela 3.26.12.Patch1 热修，覆盖 Watch、Band 与 Band Pro 共 17 款设备。",
+  "修复 3.26.12 误用开发构建导致手环 11 等设备安装或加载时异常重启的问题，全部 17 款设备改用 release 编译并启用 JSC。",
+  "保留 3.26.12 的 Band Pro 主页标题固定、滚动区物理分离与底部留白适配。",
+  "保留设备独立代号、真实屏幕宽度、设备专属 designWidth 和输入法宽度适配。",
+  "保留 Watch / Band Pro 设备代理独立联网、普通 Band 手机客户端桥接策略。",
+  "p62、q66cn、p67cn、p65 继续禁用 Protobuf，其余设备按 profile 启用。",
+  "优化设备网络模式下的互联服务初始化，提升与小米运动健康的互联登记稳定性。",
 ];
 
 const familyNotes = {
@@ -102,6 +101,29 @@ function validateBuild(report) {
   }
   if (fs.statSync(artifact).size !== report.bytes) {
     throw new Error(`${report.codename} 构建产物大小与索引不一致`);
+  }
+  const profile = readJson(path.join(root, "profiles", `${report.codename}.json`));
+  const protobufEnabled = profile.features.enableProtobuf !== false;
+  if (report.protobufEnabled !== protobufEnabled) {
+    throw new Error(`${report.codename} 构建报告 protobufEnabled 与 profile 不一致`);
+  }
+  const listing = spawnSync("unzip", ["-Z1", artifact], { encoding: "utf8" });
+  if (listing.status !== 0) {
+    throw new Error(`${report.codename} 无法读取 RPK 文件清单`);
+  }
+  const names = listing.stdout.split(/\r?\n/).filter(Boolean);
+  if (!names.includes("app.jsc")) {
+    throw new Error(`${report.codename} 缺少 app.jsc（疑似误用开发构建）`);
+  }
+  if (names.includes("app.js") || names.some((name) => name.endsWith(".js"))) {
+    throw new Error(`${report.codename} 仍包含 .js 文件（未启用 JSC）`);
+  }
+  const hasBin = names.some((name) => name.endsWith(".bin"));
+  if (protobufEnabled && !hasBin) {
+    throw new Error(`${report.codename} 已启用 Protobuf，但缺少 .bin 文件`);
+  }
+  if (!protobufEnabled && hasBin) {
+    throw new Error(`${report.codename} 已禁用 Protobuf，但仍包含 .bin 文件`);
   }
   return artifact;
 }

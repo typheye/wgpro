@@ -467,7 +467,7 @@ function validateSigningMaterial() {
   }
 }
 
-function verifyArtifact(file, profile) {
+function verifyArtifact(file, profile, options = {}) {
   const result = spawnSync("unzip", ["-p", file, "manifest.json"], {
     encoding: "utf8",
   });
@@ -475,6 +475,38 @@ function verifyArtifact(file, profile) {
     throw new Error(`读取 RPK manifest 失败：${file}`);
   }
   const manifest = JSON.parse(result.stdout);
+  const entries = spawnSync("unzip", ["-Z1", file], { encoding: "utf8" });
+  if (entries.status !== 0) {
+    throw new Error(`无法读取 ${profile.codename} 的产物文件清单`);
+  }
+  const names = entries.stdout.split(/\r?\n/).filter(Boolean);
+  const protobufEnabled = profile.features.enableProtobuf !== false;
+  if (!options.buildOnly) {
+    if (!names.includes("app.jsc")) {
+      throw new Error(
+        `${profile.codename} 的 release 产物缺少 app.jsc（疑似误用开发构建）`
+      );
+    }
+    if (names.includes("app.js") || names.some((name) => name.endsWith(".js"))) {
+      throw new Error(
+        `${profile.codename} 的 release 产物仍包含 .js 文件（未启用 JSC）`
+      );
+    }
+    if (!names.some((name) => name.endsWith(".jsc"))) {
+      throw new Error(`${profile.codename} 的 release 产物没有任何 .jsc 文件`);
+    }
+    const hasBin = names.some((name) => name.endsWith(".bin"));
+    if (protobufEnabled && !hasBin) {
+      throw new Error(
+        `${profile.codename} 已启用 Protobuf，但 release 产物没有任何 .bin 文件`
+      );
+    }
+    if (!protobufEnabled && hasBin) {
+      throw new Error(
+        `${profile.codename} 已禁用 Protobuf，但 release 产物仍包含 .bin 文件`
+      );
+    }
+  }
   const expectedManifest = readJson(path.join(root, "src", "manifest.json"));
   if (manifest.versionName !== pkg.version) {
     throw new Error(
@@ -642,7 +674,9 @@ function build(codename, options) {
     `${pkg.version}_${options.timestamp}.rpk`;
   const outputFile = path.join(outputDir, outputName);
   copyFileCompat(path.join(releaseDir, rpks[0]), outputFile);
-  const finalManifest = verifyArtifact(outputFile, profile);
+  const finalManifest = verifyArtifact(outputFile, profile, {
+    buildOnly: options.buildOnly,
+  });
 
   const report = {
     codename,
@@ -656,6 +690,8 @@ function build(codename, options) {
     enableFetch:
       profile.features && profile.features.networkMode !== "bridge",
     protobufEnabled,
+    jscEnabled: !options.buildOnly,
+    buildMode: options.buildOnly ? "debug" : "release",
     routedPages: Object.keys(finalManifest.router.pages).length,
     artifact: path.relative(root, outputFile),
     artifactTimestamp: options.timestamp,

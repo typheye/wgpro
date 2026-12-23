@@ -26,6 +26,18 @@ jobs:
           count=$(ls dist/release/*.rpk | wc -l)
           test "$count" -eq 17
           sha256sum dist/release/*.rpk > /tmp/SHA256SUMS.local
+          python3 - <<'PY'
+          import json, zipfile
+          rel = json.load(open("dist/release/release.json", encoding="utf-8"))
+          for dev in rel["devices"]:
+              f = "dist/release/" + dev["filename"]
+              names = zipfile.ZipFile(f).namelist()
+              assert "app.jsc" in names, f"missing app.jsc: {f}"
+              assert not any(n.endswith(".js") for n in names), f"unexpected .js: {f}"
+              has_bin = any(n.endswith(".bin") for n in names)
+              assert has_bin == bool(dev.get("protobufEnabled")), f"protobuf mismatch: {f}"
+          print("artifact check ok:", len(rel["devices"]))
+          PY
           echo "RPK count: $count"
 
       - name: Create or update GitHub release
@@ -39,16 +51,16 @@ jobs:
           code=$(jq -r '.versionCode' dist/release/release.json)
 
           notes=$(cat <<'EOF'
-          腕管Pro Vela 客户端 3.26.12 正式版，覆盖 Watch、Band 与 Band Pro 共 17 款设备。
+          腕管Pro Vela 客户端 3.26.12.Patch1 正式版，覆盖 Watch、Band 与 Band Pro 共 17 款设备。
 
           ## 更新内容
 
-          - 修复小米手环 9 Pro / 10 Pro（方屏 Band Pro）主页九宫格上划时，标题「腕管Pro」被滚动内容遮挡的问题。
-          - 标题栏与滚动区改为物理分离布局，标题固定显示、列表完整滑动到底，符合 Vela 官方滚动容器规范。
-          - UI/UX 适配优化：优化方屏设备的标题栏高度与居中显示，滚动到底保留底部留白。
-          - 每款设备使用独立设备代号、真实屏幕宽度和设备专属 designWidth 编译。
-          - 输入法按实体屏幕宽度重新布局，避免圆屏、方屏和胶囊屏显示残缺。
-          - Watch 与 Band Pro 使用设备代理独立联网，普通 Band 使用手机客户端桥接。
+          - 修复 3.26.12 误用开发构建导致手环 11 等设备安装或加载时异常重启的问题，全部 17 款设备改用 release 编译并启用 JSC。
+          - 保留 3.26.12 的 Band Pro 主页标题固定、滚动区物理分离与底部留白适配。
+          - 保留设备独立代号、真实屏幕宽度、设备专属 designWidth 和输入法宽度适配。
+          - 保留 Watch / Band Pro 设备代理独立联网、普通 Band 手机客户端桥接策略。
+          - p62、q66cn、p67cn、p65 继续禁用 Protobuf，其余设备按 profile 启用。
+          - 优化设备网络模式下的互联服务初始化，提升与小米运动健康的互联登记稳定性。
 
           ## 安装说明
 
@@ -76,8 +88,8 @@ jobs:
 
           ## 版本信息
 
-          - 版本：3.26.12
-          - versionCode：2612070
+          - 版本：3.26.12.Patch1
+          - versionCode：2612230
           - 设备数：17
           EOF
           )

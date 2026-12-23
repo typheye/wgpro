@@ -9,8 +9,16 @@ const DEFAULT_TIMEOUT = 30000;
 
 class fetch {
   constructor() {
-    if (!enableFetch) {
+    // 即使用设备网络（enableFetch=true）也要建立互联实例：
+    // 小米运动健康/手机端只有在手表侧创建过 interconnect 连接后，
+    // 才会把本快应用登记到设备侧的互联/授权管理中。
+    // 连接由系统自动建立和维护，这里只需拿到单例对象。
+    try {
       this.conn = interconnect.instance();
+    } catch (e) {
+      this.conn = null;
+    }
+    if (!enableFetch && this.conn) {
       this.msgid_HELLO = 0;
       this.pendingRequests = new Map(); // 使用Map存储待处理请求
       this._setupMessageHandler(); // 设置全局消息处理器
