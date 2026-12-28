@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/wgpro.png" width="84" height="84" alt="WGPro">
+  <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="WGPro">
 </p>
 
 <h1 align="center">腕管 Pro · WGPro</h1>
@@ -22,20 +22,22 @@
   <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img alt="GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0%2B-6366A7?style=flat-square"></a>
 </p>
 
-<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手机</a> · <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手表与 Wear OS</a></h3>
+<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手机</a></h3>
 
-<table align="center">
-  <tr>
-    <td width="33%" align="center" valign="middle"><img src="assets/readme/phone-light.png" width="100%" alt="Android 手机 · Light"></td>
-    <td width="34%" align="center" valign="middle">
-      <img src="assets/readme/wear-settings.png" width="100%" alt="Wear OS · Settings"><br>
-      <img src="assets/readme/wear-theme.png" width="100%" alt="Wear OS · Theme">
-    </td>
-    <td width="33%" align="center" valign="middle"><img src="assets/readme/phone-dark.png" width="100%" alt="Android 手机 · Dark"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="assets/readme/phone-light.png" width="24%" alt="浅色启动页">
+  <img src="assets/readme/phone-dark.png" width="24%" alt="深色启动页">
+</p>
 
-<p align="center">两侧为手机端浅色与深色启动页，中间为 Wear OS 模拟器中的应用设置和个性主题。</p>
+<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手表与 Wear OS</a></h3>
+
+<p align="center">
+  <img src="assets/readme/watch-home.svg" width="30%" alt="九宫格首页">
+  <img src="assets/readme/watch-settings.svg" width="30%" alt="应用设置">
+  <img src="assets/readme/watch-theme.svg" width="30%" alt="个性主题">
+</p>
+
+<p align="center">Wear OS 模拟器 · 九宫格首页 / 应用设置 / 个性主题</p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela 手表与手环</a></h3>
 

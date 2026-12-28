@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/wgpro.png" width="84" height="84" alt="WGPro">
+  <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="WGPro">
 </p>
 
 <h1 align="center">WGPro</h1>
@@ -22,20 +22,22 @@
   <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img alt="GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0%2B-6366A7?style=flat-square"></a>
 </p>
 
-<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android phones</a> · <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android watches and Wear OS</a></h3>
+<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android phones</a></h3>
 
-<table align="center">
-  <tr>
-    <td width="33%" align="center" valign="middle"><img src="assets/readme/phone-light.png" width="100%" alt="Android phones · Light"></td>
-    <td width="34%" align="center" valign="middle">
-      <img src="assets/readme/wear-settings.png" width="100%" alt="Wear OS · Settings"><br>
-      <img src="assets/readme/wear-theme.png" width="100%" alt="Wear OS · Theme">
-    </td>
-    <td width="33%" align="center" valign="middle"><img src="assets/readme/phone-dark.png" width="100%" alt="Android phones · Dark"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="assets/readme/phone-light.png" width="24%" alt="Light launch screen">
+  <img src="assets/readme/phone-dark.png" width="24%" alt="Dark launch screen">
+</p>
 
-<p align="center">The light and dark phone launch screens flank the app settings and theme screens from the Wear OS emulator.</p>
+<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android watches and Wear OS</a></h3>
+
+<p align="center">
+  <img src="assets/readme/watch-home.svg" width="30%" alt="Home grid">
+  <img src="assets/readme/watch-settings.svg" width="30%" alt="App settings">
+  <img src="assets/readme/watch-theme.svg" width="30%" alt="Themes">
+</p>
+
+<p align="center">Wear OS emulator · Home grid / App settings / Themes</p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela watches and bands</a></h3>
 
