@@ -9,10 +9,7 @@
 <p align="center">用手機探索應用程式、安裝錶面，在手腕上管理檔案、收發訊息。</p>
 
 <p align="center">
-  <picture>
-    <source media="(max-width: 680px)" srcset="assets/readme/devices-compact.webp">
-    <img src="assets/readme/devices-wide.webp" width="100%" alt="Android 手機 | Android 手錶 / Wear OS | Vela">
-  </picture>
+  <a href="assets/readme/devices.webp"><img src="assets/readme/devices.webp" width="100%" alt="Android 手機 | Android 手錶 / Wear OS | Vela"></a>
 </p>
 
 <p align="center"><sub><a href="README.md">简体中文</a> &nbsp;|&nbsp; <strong>繁體中文</strong> &nbsp;|&nbsp; <a href="README.en.md">English</a></sub></p>
