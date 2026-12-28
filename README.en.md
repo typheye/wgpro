@@ -6,13 +6,13 @@
   </picture>
 </p>
 
+<p align="center"><sub><a href="README.md">简体中文</a> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <strong>English</strong></sub></p>
+
 <p align="center">Discover apps and install watch faces from your phone. Manage files and chat from your wrist.</p>
 
 <p align="center">
   <a href="assets/readme/devices.webp"><img src="assets/readme/devices.webp" width="100%" alt="Android phones | Android / Wear OS | Vela"></a>
 </p>
-
-<p align="center"><sub><a href="README.md">简体中文</a> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <strong>English</strong></sub></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-C6540A?style=flat-square&amp;labelColor=303640&amp;logo=android&amp;logoColor=white"></a>
