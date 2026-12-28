@@ -24,12 +24,15 @@
   <a href="https://github.com/typheye/wgpro/releases"><img alt="Download releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20releases-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
 </p>
 
-> [!CAUTION]
-> **Before you install**
->
-> Download packages from this repository’s [Releases](https://github.com/typheye/wgpro/releases). Check your device model and firmware version before installing an app or watch face. Standard, NFC, and eSIM editions may require different files.
->
-> Use the Auth Key only to connect your own device. Keep keys and login QR codes out of public issues, screenshots, and logs.
+---
+
+**Before you install**
+
+Download packages from this repository’s [Releases](https://github.com/typheye/wgpro/releases). Check your device model and firmware version before installing an app or watch face. Standard, NFC, and eSIM editions may require different files.
+
+Use the Auth Key only to connect your own device. Keep keys and login QR codes out of public issues, screenshots, and logs.
+
+---
 
 **Which package do I need?**
 

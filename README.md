@@ -24,12 +24,15 @@
   <a href="https://github.com/typheye/wgpro/releases"><img alt="下载发行版" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%E5%8F%91%E8%A1%8C%E7%89%88-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
 </p>
 
-> [!CAUTION]
-> **使用前必读**
->
-> 请从本仓库的 [Releases](https://github.com/typheye/wgpro/releases) 下载安装包。安装应用或表盘前，先核对设备型号和固件版本。同系列的标准版、NFC 版和 eSIM 版可能需要不同的文件。
->
-> 设备 Auth Key 仅用于连接自己的设备。请勿在 Issues、截图或日志中公开密钥和登录二维码。
+---
+
+**使用前必读**
+
+请从本仓库的 [Releases](https://github.com/typheye/wgpro/releases) 下载安装包。安装应用或表盘前，先核对设备型号和固件版本。同系列的标准版、NFC 版和 eSIM 版可能需要不同的文件。
+
+设备 Auth Key 仅用于连接自己的设备。请勿在 Issues、截图或日志中公开密钥和登录二维码。
+
+---
 
 **选哪个安装包？**
 

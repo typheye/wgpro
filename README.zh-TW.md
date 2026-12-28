@@ -24,12 +24,15 @@
   <a href="https://github.com/typheye/wgpro/releases"><img alt="下載發行版" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BC%89%E7%99%BC%E8%A1%8C%E7%89%88-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
 </p>
 
-> [!CAUTION]
-> **使用前必讀**
->
-> 請從本專案的 [Releases](https://github.com/typheye/wgpro/releases) 下載安裝檔。安裝應用程式或錶面前，請先確認裝置型號和韌體版本。同系列的標準版、NFC 版和 eSIM 版可能需要不同的檔案。
->
-> 裝置 Auth Key 僅用於連接自己的裝置。請勿在 Issues、截圖或記錄中公開金鑰和登入 QR Code。
+---
+
+**使用前必讀**
+
+請從本專案的 [Releases](https://github.com/typheye/wgpro/releases) 下載安裝檔。安裝應用程式或錶面前，請先確認裝置型號和韌體版本。同系列的標準版、NFC 版和 eSIM 版可能需要不同的檔案。
+
+裝置 Auth Key 僅用於連接自己的裝置。請勿在 Issues、截圖或記錄中公開金鑰和登入 QR Code。
+
+---
 
 **該下載哪個安裝檔？**
 
