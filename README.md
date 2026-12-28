@@ -4,18 +4,17 @@
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/name-zh-dark.svg">
     <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/name-zh.svg" width="171" height="54" alt="腕管 Pro">
   </picture><br>
-  <strong>Vela 快应用</strong>
+  <strong>Vela 快应用</strong><br>
+  <sub><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <a href="README.en.md">English</a></sub>
 </p>
 
 <p align="center">在小米和 REDMI 手表、手环上浏览文件、聊天和使用系统工具。</p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/vela-rounded.webp" width="58%" alt="Vela 快应用界面示意">
-</p>
-
 <p align="center"><sub>17 款设备 | RPK | Node.js 18+</sub></p>
 
 <p align="center"><a href="https://github.com/typheye/wgpro/tree/main">项目首页</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/releases">下载发行版</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/issues">反馈问题</a></p>
+
+---
 
 <a id="机型表"></a>
 
@@ -44,6 +43,8 @@
 | REDMI Watch 6 | [p65](profiles/p65.json) | 432×514 |
 
 普通手环和 NFC 版通过手机的 Interconnect 桥接联网（`bridge`）。手环 Pro 与手表通过设备网络访问代理服务（`proxy`）。
+
+---
 
 **构建单台设备的安装包**
 
