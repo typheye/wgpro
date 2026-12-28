@@ -16,10 +16,28 @@
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-237A57?style=flat-square&amp;logo=android&amp;logoColor=white"></a>
+  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img alt="Wear OS" src="https://img.shields.io/badge/Wear_OS-APK-425AB2?style=flat-square"></a>
   <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img alt="Vela RPK" src="https://img.shields.io/badge/Vela-RPK-F28725?style=flat-square"></a>
   <a href="https://github.com/typheye/wgpro/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/typheye/wgpro/total?style=flat-square&amp;color=3576C4"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img alt="GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0%2B-6366A7?style=flat-square"></a>
 </p>
+
+<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手機</a> · <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手錶與 Wear OS</a></h3>
+
+<table align="center">
+  <tr>
+    <td width="33%" align="center" valign="middle"><img src="assets/readme/phone-light.png" width="100%" alt="Android 手機 · Light"></td>
+    <td width="34%" align="center" valign="middle">
+      <img src="assets/readme/wear-settings.png" width="100%" alt="Wear OS · Settings"><br>
+      <img src="assets/readme/wear-theme.png" width="100%" alt="Wear OS · Theme">
+    </td>
+    <td width="33%" align="center" valign="middle"><img src="assets/readme/phone-dark.png" width="100%" alt="Android 手機 · Dark"></td>
+  </tr>
+</table>
+
+<p align="center">左右為手機版的淺色與深色啟動畫面，中間為 Wear OS 模擬器中的應用程式設定與個人化主題。</p>
+
+<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela 手錶與手環</a></h3>
 
 <p align="center">
   <img src="assets/readme/watch-s4-home.png" width="27%" alt="Xiaomi Watch S4">
@@ -36,6 +54,7 @@
 | --- | --- | --- |
 | [Android 手機](https://github.com/typheye/wgpro/tree/aosp-app) | 手機版 APK · Android 7.0+ | 瀏覽社群資源、連接小米穿戴裝置、安裝應用程式與錶面 |
 | [Android 手錶或手環](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴版 APK · Android 7.0+ | 管理檔案與應用程式、播放影音，依圓形或方形螢幕調整版面 |
+| [Wear OS 手錶](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴版 APK | 與 Android 手錶共用用戶端，支援圓形螢幕與個人化主題 |
 | [小米或 REDMI 的 Vela 裝置](https://github.com/typheye/wgpro/tree/vela-wear) | 符合裝置代號的 RPK | 瀏覽檔案、聊天、使用系統工具，介面適用於手錶和手環 |
 
 > **相同系列也要確認版本。** Xiaomi Watch S3 的代號是 `n62`，S3 eSIM 則是 `n62lte`。請先查看 [裝置設定檔](https://github.com/typheye/wgpro/tree/vela-wear/profiles) 確認型號，再依檔名前綴選擇 RPK。

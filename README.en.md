@@ -16,10 +16,28 @@
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-237A57?style=flat-square&amp;logo=android&amp;logoColor=white"></a>
+  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img alt="Wear OS" src="https://img.shields.io/badge/Wear_OS-APK-425AB2?style=flat-square"></a>
   <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img alt="Vela RPK" src="https://img.shields.io/badge/Vela-RPK-F28725?style=flat-square"></a>
   <a href="https://github.com/typheye/wgpro/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/typheye/wgpro/total?style=flat-square&amp;color=3576C4"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img alt="GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0%2B-6366A7?style=flat-square"></a>
 </p>
+
+<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android phones</a> · <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android watches and Wear OS</a></h3>
+
+<table align="center">
+  <tr>
+    <td width="33%" align="center" valign="middle"><img src="assets/readme/phone-light.png" width="100%" alt="Android phones · Light"></td>
+    <td width="34%" align="center" valign="middle">
+      <img src="assets/readme/wear-settings.png" width="100%" alt="Wear OS · Settings"><br>
+      <img src="assets/readme/wear-theme.png" width="100%" alt="Wear OS · Theme">
+    </td>
+    <td width="33%" align="center" valign="middle"><img src="assets/readme/phone-dark.png" width="100%" alt="Android phones · Dark"></td>
+  </tr>
+</table>
+
+<p align="center">The light and dark phone launch screens flank the app settings and theme screens from the Wear OS emulator.</p>
+
+<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela watches and bands</a></h3>
 
 <p align="center">
   <img src="assets/readme/watch-s4-home.png" width="27%" alt="Xiaomi Watch S4">
@@ -36,6 +54,7 @@ WGPro has three clients. Find the device you want to install WGPro on, then look
 | --- | --- | --- |
 | [Android phone](https://github.com/typheye/wgpro/tree/aosp-app) | Phone APK · Android 7.0+ | Browse community resources, connect Xiaomi wearables, and install apps and watch faces |
 | [Android watch or band](https://github.com/typheye/wgpro/tree/aosp-wear) | Wearable APK · Android 7.0+ | Manage files and apps, play media, and choose a layout for round or rectangular screens |
+| [Wear OS watch](https://github.com/typheye/wgpro/tree/aosp-wear) | Wearable APK | Uses the same app as Android watches, with round-screen layouts and customizable themes |
 | [Xiaomi or REDMI wearable running Vela](https://github.com/typheye/wgpro/tree/vela-wear) | RPK for your device codename | Browse files, chat, and use system tools on a watch or band |
 
 > **Check the exact model.** The Xiaomi Watch S3 uses `n62`, while the S3 eSIM uses `n62lte`. Find your model in the [device profiles](https://github.com/typheye/wgpro/tree/vela-wear/profiles) and choose the RPK whose filename starts with that codename.
