@@ -86,5 +86,3 @@ git clone --single-branch -b vela-wear https://github.com/typheye/wgpro.git vela
 When [reporting an issue](https://github.com/typheye/wgpro/issues), include your device model, OS and app versions, steps to reproduce, and expected behavior. Redact account details, device addresses, keys, and login QR codes.
 
 Target the relevant platform branch in your pull request and list the devices you tested.
-
-<p align="center">© 2025 wgpro contributors &nbsp;|&nbsp; <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-or-later</a> &nbsp;|&nbsp; <a href="mailto:typheye@typheye.com">Typheye</a></p>

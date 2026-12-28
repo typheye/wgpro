@@ -86,5 +86,3 @@ git clone --single-branch -b vela-wear https://github.com/typheye/wgpro.git vela
 [反馈问题](https://github.com/typheye/wgpro/issues)时请附上设备型号、系统和应用版本、复现步骤及预期结果。请遮盖日志和截图中的账号、设备地址、密钥和登录二维码。
 
 提交代码时，请将改动发往对应平台的分支，并说明在哪些设备上验证过。
-
-<p align="center">© 2025 wgpro 开发团队 &nbsp;|&nbsp; <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-or-later</a> &nbsp;|&nbsp; <a href="mailto:typheye@typheye.com">Typheye</a></p>
