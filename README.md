@@ -63,5 +63,3 @@ APK 位于 `app/build/outputs/apk/debug/app-debug.apk`。确认连接的是目�
 **参与项目**
 
 请在 [Issues](https://github.com/typheye/wgpro/issues) 中附上设备型号、系统和应用版本、复现步骤与预期结果。分享日志或截图前请遮盖账号、密钥、设备地址和登录二维码。
-
-<p align="center"><sub>© 2025 wgpro 开发团队 &nbsp;|&nbsp; <a href="LICENSE">GPL-3.0-or-later</a> &nbsp;|&nbsp; <a href="mailto:typheye@typheye.com">Typheye</a></sub></p>
