@@ -776,7 +776,7 @@ public class SettingsActivity extends AppCompatActivity {
             view.findViewById(R.id.about_row_policies)
                     .setOnClickListener(v -> openWeb("https://www.typheye.cn/policies/"));
             view.findViewById(R.id.about_row_license)
-                    .setOnClickListener(v -> openWeb("https://www.typheye.cn/licenses/gpl-3.0.html"));
+                    .setOnClickListener(v -> openWeb("https://www.gnu.org/licenses/agpl-3.0.html"));
             buildOpenSourceList(view);
             applyAppBarPadding(view);
             return view;
