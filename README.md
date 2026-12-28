@@ -4,24 +4,25 @@
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/name-zh-dark.svg">
     <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/name-zh.svg" width="171" height="54" alt="腕管 Pro">
   </picture><br>
-  <strong>Android 手表与 Wear OS</strong>
+  <strong>Android 手表与 Wear OS</strong><br>
+  <sub><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <a href="README.en.md">English</a></sub>
 </p>
 
 <p align="center">在手表或手环上管理文件和应用、播放媒体、查看消息。</p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/wear-rounded.webp" width="58%" alt="Android 手表与 Wear OS界面示意">
-</p>
-
 <p align="center"><sub>Android 7.0+ | open.cn.awg.pro | JDK 17</sub></p>
 
 <p align="center"><a href="https://github.com/typheye/wgpro/tree/main">项目首页</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/releases">下载发行版</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/issues">反馈问题</a></p>
+
+---
 
 **首次使用**
 
 1. 确认设备允许运行 Android APK。小米 Vela 设备请前往 [Vela 机型表](https://github.com/typheye/wgpro/tree/vela-wear#机型表) 选择 RPK。
 2. 在穿戴设备上打开腕管 Pro，按实际屏幕形状完成引导。检查顶部时间、标题和底部列表项是否完整可见。
 3. 打开文件管理，选择文件查看内容或交给安装器。文件访问和安装能力取决于设备系统授予的权限。使用账户功能时按页面提示扫码登录。
+
+---
 
 **构建调试版**
 
