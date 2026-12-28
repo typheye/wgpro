@@ -32,8 +32,7 @@
 <p align="center">Browse community apps and watch faces, then install them on a connected Xiaomi wearable.</p>
 
 <p align="center">
-  <img src="assets/readme/phone-light.png" width="24%" alt="Light launch screen">
-  <img src="assets/readme/phone-dark.png" width="24%" alt="Dark launch screen">
+  <img src="assets/readme/banner-phone.svg" width="100%" alt="Light launch screen | Dark launch screen">
 </p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android watches and Wear OS</a></h3>
@@ -41,21 +40,17 @@
 <p align="center">Open files, apps, and media tools from a grid that adapts to round and rectangular displays.</p>
 
 <p align="center">
-  <img src="assets/readme/watch-home.svg" width="30%" alt="Home grid">
-  <img src="assets/readme/watch-launch.svg" width="30%" alt="Launch screen">
+  <img src="assets/readme/banner-wear.svg" width="100%" alt="Launch screen | Home grid">
 </p>
 
-<p align="center">Home grid (Wear OS emulator) | Launch screen mockup</p>
+<p align="center"><sub>Launch screen | Home grid (illustrative mockups)</sub></p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela watches and bands</a></h3>
 
 <p align="center">Choose the RPK for your model. Standard bands connect through your phone, while Pro bands and watches use their own network connection.</p>
 
 <p align="center">
-  <img src="assets/readme/watch-s4-home.png" width="27%" alt="Xiaomi Watch S4">
-  <img src="assets/readme/band9-home.png" width="15%" alt="Xiaomi Smart Band 9">
-  <img src="assets/readme/band9pro-keyboard.png" width="22%" alt="Xiaomi Smart Band 9 Pro">
-  <img src="assets/readme/redmi-watch5-home.png" width="28%" alt="REDMI Watch 5">
+  <img src="assets/readme/banner-vela.svg" width="100%" alt="Xiaomi Watch S4 | Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5">
 </p>
 
 ## Choose your app

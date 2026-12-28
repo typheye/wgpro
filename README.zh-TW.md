@@ -32,8 +32,7 @@
 <p align="center">在社群探索應用程式與錶面，連接小米穿戴裝置後直接安裝。</p>
 
 <p align="center">
-  <img src="assets/readme/phone-light.png" width="24%" alt="淺色啟動畫面">
-  <img src="assets/readme/phone-dark.png" width="24%" alt="深色啟動畫面">
+  <img src="assets/readme/banner-phone.svg" width="100%" alt="淺色啟動畫面 | 深色啟動畫面">
 </p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手錶與 Wear OS</a></h3>
@@ -41,21 +40,17 @@
 <p align="center">從九宮格開啟檔案、應用程式和影音工具，圓形與方形螢幕都有對應版面。</p>
 
 <p align="center">
-  <img src="assets/readme/watch-home.svg" width="30%" alt="九宮格首頁">
-  <img src="assets/readme/watch-launch.svg" width="30%" alt="啟動畫面">
+  <img src="assets/readme/banner-wear.svg" width="100%" alt="啟動畫面 | 九宮格首頁">
 </p>
 
-<p align="center">九宮格首頁（Wear OS 模擬器） | 啟動畫面示意圖</p>
+<p align="center"><sub>啟動畫面 | 九宮格首頁（介面示意）</sub></p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela 手錶與手環</a></h3>
 
 <p align="center">依裝置型號選擇 RPK。一般手環透過手機連線，Pro 版和手錶使用裝置本身的網路。</p>
 
 <p align="center">
-  <img src="assets/readme/watch-s4-home.png" width="27%" alt="Xiaomi Watch S4">
-  <img src="assets/readme/band9-home.png" width="15%" alt="Xiaomi Smart Band 9">
-  <img src="assets/readme/band9pro-keyboard.png" width="22%" alt="Xiaomi Smart Band 9 Pro">
-  <img src="assets/readme/redmi-watch5-home.png" width="28%" alt="REDMI Watch 5">
+  <img src="assets/readme/banner-vela.svg" width="100%" alt="Xiaomi Watch S4 | Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5">
 </p>
 
 ## 選擇適合你的版本
