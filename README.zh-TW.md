@@ -1,28 +1,35 @@
+<p align="center"><a href="README.md">简体中文</a> &nbsp;|&nbsp; <strong>繁體中文</strong> &nbsp;|&nbsp; <a href="README.en.md">English</a></p>
+
 <p align="center">
-  <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="WGPro">
+  <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="腕管 Pro">
 </p>
 
-<h1 align="center">腕管 Pro · WGPro</h1>
+<h1 align="center">腕管 Pro</h1>
 
 <p align="center">用手機探索應用程式、安裝錶面，在手腕上管理檔案、收發訊息。</p>
 
-<p align="center"><a href="README.md">简体中文</a> &nbsp;·&nbsp; <strong>繁體中文</strong> &nbsp;·&nbsp; <a href="README.en.md">English</a></p>
+<p align="center">
+  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-C6540A?style=flat-square&amp;labelColor=303640&amp;logo=android&amp;logoColor=white"></a>
+  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img alt="Wear OS" src="https://img.shields.io/badge/Wear_OS-APK-C6540A?style=flat-square&amp;labelColor=303640"></a>
+  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img alt="Vela RPK" src="https://img.shields.io/badge/Vela-RPK-C6540A?style=flat-square&amp;labelColor=303640"></a>
+  <a href="https://github.com/typheye/wgpro/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/typheye/wgpro/total?style=flat-square&amp;labelColor=303640&amp;color=C6540A"></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img alt="GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0%2B-C6540A?style=flat-square&amp;labelColor=303640"></a>
+</p>
 
 <p align="center">
-  <a href="https://github.com/typheye/wgpro/releases"><strong>下載發行版</strong></a> &nbsp;·&nbsp;
-  <a href="#source">取得原始碼</a> &nbsp;·&nbsp;
+  <a href="https://github.com/typheye/wgpro/releases"><img alt="下載發行版" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BC%89%E7%99%BC%E8%A1%8C%E7%89%88-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
+</p>
+
+<p align="center">
+  <a href="#source">取得原始碼</a> &nbsp;|&nbsp;
   <a href="https://github.com/typheye/wgpro/issues">回報問題</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-237A57?style=flat-square&amp;logo=android&amp;logoColor=white"></a>
-  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img alt="Wear OS" src="https://img.shields.io/badge/Wear_OS-APK-425AB2?style=flat-square"></a>
-  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img alt="Vela RPK" src="https://img.shields.io/badge/Vela-RPK-F28725?style=flat-square"></a>
-  <a href="https://github.com/typheye/wgpro/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/typheye/wgpro/total?style=flat-square&amp;color=3576C4"></a>
-  <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img alt="GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0%2B-6366A7?style=flat-square"></a>
-</p>
+---
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手機</a></h3>
+
+<p align="center">在社群探索應用程式與錶面，連接小米穿戴裝置後直接安裝。</p>
 
 <p align="center">
   <img src="assets/readme/phone-light.png" width="24%" alt="淺色啟動畫面">
@@ -31,14 +38,18 @@
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手錶與 Wear OS</a></h3>
 
+<p align="center">從九宮格開啟檔案、應用程式和影音工具，圓形與方形螢幕都有對應版面。</p>
+
 <p align="center">
   <img src="assets/readme/watch-home.svg" width="30%" alt="九宮格首頁">
   <img src="assets/readme/watch-launch.svg" width="30%" alt="啟動畫面">
 </p>
 
-<p align="center">九宮格首頁（Wear OS 模擬器） · 啟動畫面示意圖</p>
+<p align="center">九宮格首頁（Wear OS 模擬器） | 啟動畫面示意圖</p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela 手錶與手環</a></h3>
+
+<p align="center">依裝置型號選擇 RPK。一般手環透過手機連線，Pro 版和手錶使用裝置本身的網路。</p>
 
 <p align="center">
   <img src="assets/readme/watch-s4-home.png" width="27%" alt="Xiaomi Watch S4">
@@ -53,8 +64,8 @@
 
 | 安裝裝置 | 下載檔案 | 主要功能 |
 | --- | --- | --- |
-| [Android 手機](https://github.com/typheye/wgpro/tree/aosp-app) | 手機版 APK · Android 7.0+ | 瀏覽社群資源、連接小米穿戴裝置、安裝應用程式與錶面 |
-| [Android 手錶或手環](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴版 APK · Android 7.0+ | 管理檔案與應用程式、播放影音，依圓形或方形螢幕調整版面 |
+| [Android 手機](https://github.com/typheye/wgpro/tree/aosp-app) | 手機版 APK \| Android 7.0+ | 瀏覽社群資源、連接小米穿戴裝置、安裝應用程式與錶面 |
+| [Android 手錶或手環](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴版 APK \| Android 7.0+ | 管理檔案與應用程式、播放影音，依圓形或方形螢幕調整版面 |
 | [Wear OS 手錶](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴版 APK | 與 Android 手錶共用用戶端，支援圓形螢幕與個人化主題 |
 | [小米或 REDMI 的 Vela 裝置](https://github.com/typheye/wgpro/tree/vela-wear) | 符合裝置代號的 RPK | 瀏覽檔案、聊天、使用系統工具，介面適用於手錶和手環 |
 
@@ -65,8 +76,6 @@
 1. 在手機上開啟裝置頁面，切換到穿戴裝置分頁，點選「+」。允許藍牙掃描後，選取自己的裝置。
 2. 新增相容的小米藍牙裝置時，依提示輸入裝置的 Auth Key。等卡片顯示已連線後，點選卡片查看裝置資訊。
 3. 在本機安裝區選擇應用程式或錶面，等待裝置確認安裝結果。
-
-使用 Vela 版時，一般小米手環和 NFC 版會透過手機連上網路，手環 Pro 和手錶則使用裝置本身的網路。
 
 <a id="source"></a>
 
@@ -88,4 +97,4 @@ git clone --single-branch -b vela-wear https://github.com/typheye/wgpro.git vela
 
 ---
 
-<p align="center">© 2025 wgpro 開發團隊 &nbsp;·&nbsp; <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-or-later</a> &nbsp;·&nbsp; <a href="mailto:typheye@typheye.com">Typheye</a></p>
+<p align="center">© 2025 wgpro 開發團隊 &nbsp;|&nbsp; <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-or-later</a> &nbsp;|&nbsp; <a href="mailto:typheye@typheye.com">Typheye</a></p>
