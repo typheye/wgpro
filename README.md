@@ -4,18 +4,17 @@
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/name-zh-dark.svg">
     <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/name-zh.svg" width="171" height="54" alt="腕管 Pro">
   </picture><br>
-  <strong>Android 手机端</strong>
+  <strong>Android 手机端</strong><br>
+  <sub><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <a href="README.en.md">English</a></sub>
 </p>
 
 <p align="center">浏览社区应用和资源，管理下载，在手机上运行 Vela 模拟设备。</p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/phone-rounded.webp" width="58%" alt="Android 手机端界面示意">
-</p>
-
 <p align="center"><sub>Android 7.0+ | com.typheye.wgpro | JDK 17</sub></p>
 
 <p align="center"><a href="https://github.com/typheye/wgpro/tree/main">项目首页</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/releases">下载发行版</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/issues">反馈问题</a></p>
+
+---
 
 **从这里开始**
 
@@ -25,6 +24,8 @@
 | 添加小米穿戴设备 | 先在小米运动健康中连接设备，再到「设备」页添加 |
 | 试用 Vela 应用 | 在「穿戴设备」中创建模拟设备，启动后查看运行状态 |
 | 连接远程桌面 | 进入「其他设备」添加主机，需要 ARM64 和 Android 8.0+ |
+
+---
 
 **构建调试版**
 
