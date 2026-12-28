@@ -8,6 +8,13 @@
 
 <p align="center">在手机上发现应用、安装表盘，在腕上管理文件、收发消息。</p>
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 680px)" srcset="assets/readme/devices-compact.webp">
+    <img src="assets/readme/devices-wide.webp" width="100%" alt="Android 手机 | Android 手表 / Wear OS | Vela">
+  </picture>
+</p>
+
 <p align="center"><sub><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <a href="README.en.md">English</a></sub></p>
 
 <p align="center">
@@ -26,19 +33,6 @@
   <a href="#source">获取源码</a> &nbsp;|&nbsp;
   <a href="https://github.com/typheye/wgpro/issues">反馈问题</a>
 </p>
-
----
-
-<p align="center">
-  <picture>
-    <source media="(max-width: 680px)" srcset="assets/readme/devices-compact.webp">
-    <img src="assets/readme/devices-wide.webp" width="100%" alt="Android 手机 | Android 手表 / Wear OS | Vela">
-  </picture>
-</p>
-
-<p align="center"><sub><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手机</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手表 / Wear OS</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela</a></sub></p>
-
----
 
 **选择适合你的版本**
 

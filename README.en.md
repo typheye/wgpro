@@ -8,6 +8,13 @@
 
 <p align="center">Discover apps and install watch faces from your phone. Manage files and chat from your wrist.</p>
 
+<p align="center">
+  <picture>
+    <source media="(max-width: 680px)" srcset="assets/readme/devices-compact.webp">
+    <img src="assets/readme/devices-wide.webp" width="100%" alt="Android phones | Android / Wear OS | Vela">
+  </picture>
+</p>
+
 <p align="center"><sub><a href="README.md">简体中文</a> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <strong>English</strong></sub></p>
 
 <p align="center">
@@ -26,19 +33,6 @@
   <a href="#source">Get the source</a> &nbsp;|&nbsp;
   <a href="https://github.com/typheye/wgpro/issues">Report an issue</a>
 </p>
-
----
-
-<p align="center">
-  <picture>
-    <source media="(max-width: 680px)" srcset="assets/readme/devices-compact.webp">
-    <img src="assets/readme/devices-wide.webp" width="100%" alt="Android phones | Android / Wear OS | Vela">
-  </picture>
-</p>
-
-<p align="center"><sub><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android phones</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android / Wear OS</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela</a></sub></p>
-
----
 
 **Choose your app**
 
