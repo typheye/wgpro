@@ -1,5 +1,3 @@
-<p align="center"><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <a href="README.en.md">English</a></p>
-
 <p align="center">
   <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="腕管 Pro">
 </p>
@@ -7,6 +5,8 @@
 <h1 align="center">腕管 Pro</h1>
 
 <p align="center">在手机上发现应用、安装表盘，在腕上管理文件、收发消息。</p>
+
+<p align="center"><sub><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <a href="README.en.md">English</a></sub></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-C6540A?style=flat-square&amp;labelColor=303640&amp;logo=android&amp;logoColor=white"></a>
@@ -27,30 +27,16 @@
 
 ---
 
-<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手机</a></h3>
-
-<p align="center">从社区发现应用和表盘，连接小米穿戴设备后直接安装。</p>
-
 <p align="center">
-  <img src="assets/readme/banner-phone.svg" width="100%" alt="浅色启动页 | 深色启动页">
+  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone-cn.webp" width="100%" alt="Android 手机 | 浅色启动页 | 深色启动页"></a>
 </p>
 
-<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手表与 Wear OS</a></h3>
-
-<p align="center">从九宫格打开文件、应用和媒体工具，圆屏和方屏都有对应布局。</p>
-
 <p align="center">
-  <img src="assets/readme/banner-wear.svg" width="100%" alt="启动画面 | 九宫格首页">
+  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear-cn.webp" width="100%" alt="Android 手表与 Wear OS | 启动画面 | 九宫格首页（界面示意）"></a>
 </p>
 
-<p align="center"><sub>启动画面 | 九宫格首页（界面示意）</sub></p>
-
-<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela 手表与手环</a></h3>
-
-<p align="center">按设备型号选择 RPK。普通手环通过手机联网，Pro 版和手表使用设备网络。</p>
-
 <p align="center">
-  <img src="assets/readme/banner-vela.svg" width="100%" alt="Xiaomi Watch S4 | Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5">
+  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela-cn.webp" width="100%" alt="Vela 手表与手环 | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
 </p>
 
 ## 选择适合你的版本

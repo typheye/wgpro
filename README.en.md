@@ -1,5 +1,3 @@
-<p align="center"><a href="README.md">简体中文</a> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <strong>English</strong></p>
-
 <p align="center">
   <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="WG Pro">
 </p>
@@ -7,6 +5,8 @@
 <h1 align="center">WG Pro</h1>
 
 <p align="center">Discover apps and install watch faces from your phone. Manage files and chat from your wrist.</p>
+
+<p align="center"><sub><a href="README.md">简体中文</a> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <strong>English</strong></sub></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-C6540A?style=flat-square&amp;labelColor=303640&amp;logo=android&amp;logoColor=white"></a>
@@ -27,30 +27,16 @@
 
 ---
 
-<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android phones</a></h3>
-
-<p align="center">Browse community apps and watch faces, then install them on a connected Xiaomi wearable.</p>
-
 <p align="center">
-  <img src="assets/readme/banner-phone.svg" width="100%" alt="Light launch screen | Dark launch screen">
+  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone-en.webp" width="100%" alt="Android phones | Light launch screen | Dark launch screen"></a>
 </p>
 
-<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android watches and Wear OS</a></h3>
-
-<p align="center">Open files, apps, and media tools from a grid that adapts to round and rectangular displays.</p>
-
 <p align="center">
-  <img src="assets/readme/banner-wear.svg" width="100%" alt="Launch screen | Home grid">
+  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear-en.webp" width="100%" alt="Android watches and Wear OS | Launch screen | Home grid (illustrative mockups)"></a>
 </p>
 
-<p align="center"><sub>Launch screen | Home grid (illustrative mockups)</sub></p>
-
-<h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela watches and bands</a></h3>
-
-<p align="center">Choose the RPK for your model. Standard bands connect through your phone, while Pro bands and watches use their own network connection.</p>
-
 <p align="center">
-  <img src="assets/readme/banner-vela.svg" width="100%" alt="Xiaomi Watch S4 | Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5">
+  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela-en.webp" width="100%" alt="Vela watches and bands | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
 </p>
 
 ## Choose your app
