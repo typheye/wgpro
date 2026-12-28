@@ -11,7 +11,7 @@
 <p align="center">Discover apps and install watch faces from your phone. Manage files and chat from your wrist.</p>
 
 <p align="center">
-  <a href="assets/readme/devices.webp"><img src="assets/readme/devices.webp" width="100%" alt="Android phones | Android / Wear OS | Vela"></a>
+  <a href="assets/readme/devices-fan.webp"><img src="assets/readme/devices-fan.webp" width="100%" alt="Android phones | Android / Wear OS | Vela"></a>
 </p>
 
 <p align="center">
@@ -24,11 +24,6 @@
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/releases"><img alt="Download releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20releases-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
-</p>
-
-<p align="center">
-  <a href="#source">Get the source</a> &nbsp;|&nbsp;
-  <a href="https://github.com/typheye/wgpro/issues">Report an issue</a>
 </p>
 
 **Choose your app**

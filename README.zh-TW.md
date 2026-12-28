@@ -11,7 +11,7 @@
 <p align="center">用手機探索應用程式、安裝錶面，在手腕上管理檔案、收發訊息。</p>
 
 <p align="center">
-  <a href="assets/readme/devices.webp"><img src="assets/readme/devices.webp" width="100%" alt="Android 手機 | Android 手錶 / Wear OS | Vela"></a>
+  <a href="assets/readme/devices-fan.webp"><img src="assets/readme/devices-fan.webp" width="100%" alt="Android 手機 | Android 手錶 / Wear OS | Vela"></a>
 </p>
 
 <p align="center">
@@ -24,11 +24,6 @@
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/releases"><img alt="下載發行版" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BC%89%E7%99%BC%E8%A1%8C%E7%89%88-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
-</p>
-
-<p align="center">
-  <a href="#source">取得原始碼</a> &nbsp;|&nbsp;
-  <a href="https://github.com/typheye/wgpro/issues">回報問題</a>
 </p>
 
 **選擇適合你的版本**
