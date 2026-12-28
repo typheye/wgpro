@@ -27,17 +27,29 @@
 
 ---
 
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone-cn.webp" width="100%" alt="Android 手机 | 浅色启动页 | 深色启动页"></a>
-</p>
+<h3 align="center">Android 手机</h3>
 
 <p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear-cn.webp" width="100%" alt="Android 手表与 Wear OS | 启动画面 | 九宫格首页（界面示意）"></a>
+  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone.webp" width="100%" alt="Android 手机 | 浅色启动页 | 深色启动页"></a>
 </p>
 
+<p align="center"><sub>浅色启动页 | 深色启动页</sub></p>
+
+<h3 align="center">Android 手表与 Wear OS</h3>
+
 <p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela-cn.webp" width="100%" alt="Vela 手表与手环 | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
+  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear.webp" width="100%" alt="Android 手表与 Wear OS | 启动画面 | 九宫格首页（界面示意）"></a>
 </p>
+
+<p align="center"><sub>启动画面 | 九宫格首页（界面示意）</sub></p>
+
+<h3 align="center">Vela 手表与手环</h3>
+
+<p align="center">
+  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela.webp" width="100%" alt="Vela 手表与手环 | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
+</p>
+
+<p align="center"><sub>Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5 | Xiaomi Watch S4</sub></p>
 
 ## 选择适合你的版本
 

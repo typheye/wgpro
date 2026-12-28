@@ -27,17 +27,29 @@
 
 ---
 
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone-en.webp" width="100%" alt="Android phones | Light launch screen | Dark launch screen"></a>
-</p>
+<h3 align="center">Android phones</h3>
 
 <p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear-en.webp" width="100%" alt="Android watches and Wear OS | Launch screen | Home grid (illustrative mockups)"></a>
+  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone.webp" width="100%" alt="Android phones | Light launch screen | Dark launch screen"></a>
 </p>
 
+<p align="center"><sub>Light launch screen | Dark launch screen</sub></p>
+
+<h3 align="center">Android watches and Wear OS</h3>
+
 <p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela-en.webp" width="100%" alt="Vela watches and bands | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
+  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear.webp" width="100%" alt="Android watches and Wear OS | Launch screen | Home grid (illustrative mockups)"></a>
 </p>
+
+<p align="center"><sub>Launch screen | Home grid (illustrative mockups)</sub></p>
+
+<h3 align="center">Vela watches and bands</h3>
+
+<p align="center">
+  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela.webp" width="100%" alt="Vela watches and bands | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
+</p>
+
+<p align="center"><sub>Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5 | Xiaomi Watch S4</sub></p>
 
 ## Choose your app
 
