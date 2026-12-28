@@ -24,15 +24,25 @@
   <a href="https://github.com/typheye/wgpro/releases"><img alt="下載發行版" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BC%89%E7%99%BC%E8%A1%8C%E7%89%88-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
 </p>
 
+> [!CAUTION]
+> **使用前必讀**
+>
+> 請從本專案的 [Releases](https://github.com/typheye/wgpro/releases) 下載安裝檔。安裝應用程式或錶面前，請先確認裝置型號和韌體版本。同系列的標準版、NFC 版和 eSIM 版可能需要不同的檔案。
+>
+> 裝置 Auth Key 僅用於連接自己的裝置。請勿在 Issues、截圖或記錄中公開金鑰和登入 QR Code。
+
 **該下載哪個安裝檔？**
 
-| 安裝裝置 | 下載檔案 |
-| --- | --- |
-| [Android 手機](https://github.com/typheye/wgpro/tree/aosp-app) | 手機版 APK |
-| [Android 手錶、手環或 Wear OS](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴版 APK |
-| [小米或 REDMI 的 Vela 裝置](https://github.com/typheye/wgpro/tree/vela-wear) | 依裝置代號選擇 RPK |
-
-兩款 APK 都需要 Android 7.0 以上版本。Wear OS 與 Android 手錶共用穿戴版 APK。
+<table>
+  <thead>
+    <tr><th width="460" align="left">安裝裝置</th><th width="540" align="left">下載檔案</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手機</a></td><td>手機版 APK（Android 7.0 以上）</td></tr>
+    <tr><td><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手錶、手環或 Wear OS</a></td><td>穿戴版 APK（Android 7.0 以上）</td></tr>
+    <tr><td><a href="https://github.com/typheye/wgpro/tree/vela-wear">小米或 REDMI 的 Vela 裝置</a></td><td>符合裝置代號的 RPK</td></tr>
+  </tbody>
+</table>
 
 <details>
 <summary><strong>如何確認 Vela 裝置代號？</strong></summary>

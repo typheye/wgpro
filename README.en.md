@@ -24,15 +24,25 @@
   <a href="https://github.com/typheye/wgpro/releases"><img alt="Download releases" src="https://img.shields.io/badge/GitHub%20Releases-Download%20releases-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
 </p>
 
+> [!CAUTION]
+> **Before you install**
+>
+> Download packages from this repository’s [Releases](https://github.com/typheye/wgpro/releases). Check your device model and firmware version before installing an app or watch face. Standard, NFC, and eSIM editions may require different files.
+>
+> Use the Auth Key only to connect your own device. Keep keys and login QR codes out of public issues, screenshots, and logs.
+
 **Which package do I need?**
 
-| Install on | Download |
-| --- | --- |
-| [Android phone](https://github.com/typheye/wgpro/tree/aosp-app) | Phone APK |
-| [Android watch, band, or Wear OS watch](https://github.com/typheye/wgpro/tree/aosp-wear) | Wearable APK |
-| [Xiaomi or REDMI device running Vela](https://github.com/typheye/wgpro/tree/vela-wear) | RPK for your device codename |
-
-Both APKs require Android 7.0 or later. Wear OS and Android watches use the same wearable APK.
+<table>
+  <thead>
+    <tr><th width="460" align="left">Install on</th><th width="540" align="left">Download</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android phone</a></td><td>Phone APK (Android 7.0 or later)</td></tr>
+    <tr><td><a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android watch, band, or Wear OS watch</a></td><td>Wearable APK (Android 7.0 or later)</td></tr>
+    <tr><td><a href="https://github.com/typheye/wgpro/tree/vela-wear">Xiaomi or REDMI device running Vela</a></td><td>RPK matching your device codename</td></tr>
+  </tbody>
+</table>
 
 <details>
 <summary><strong>How do I find my Vela codename?</strong></summary>
