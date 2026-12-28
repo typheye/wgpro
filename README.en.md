@@ -2,7 +2,7 @@
   <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="WG Pro">
 </p>
 
-<h1 align="center">WG Pro</h1>
+<p align="center"><strong>WG Pro</strong></p>
 
 <p align="center">Discover apps and install watch faces from your phone. Manage files and chat from your wrist.</p>
 
@@ -27,7 +27,7 @@
 
 ---
 
-<h3 align="center">Android phones</h3>
+<p align="center"><strong>Android phones</strong></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone.webp" width="100%" alt="Android phones | Light launch screen | Dark launch screen"></a>
@@ -35,7 +35,7 @@
 
 <p align="center"><sub>Light launch screen | Dark launch screen</sub></p>
 
-<h3 align="center">Android watches and Wear OS</h3>
+<p align="center"><strong>Android watches and Wear OS</strong></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear.webp" width="100%" alt="Android watches and Wear OS | Launch screen | Home grid (illustrative mockups)"></a>
@@ -43,7 +43,7 @@
 
 <p align="center"><sub>Launch screen | Home grid (illustrative mockups)</sub></p>
 
-<h3 align="center">Vela watches and bands</h3>
+<p align="center"><strong>Vela watches and bands</strong></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela.webp" width="100%" alt="Vela watches and bands | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
@@ -51,7 +51,9 @@
 
 <p align="center"><sub>Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5 | Xiaomi Watch S4</sub></p>
 
-## Choose your app
+---
+
+**Choose your app**
 
 WG Pro has three clients. Find the device you want to install WG Pro on, then look for its platform on the [Releases page](https://github.com/typheye/wgpro/releases).
 
@@ -64,15 +66,19 @@ WG Pro has three clients. Find the device you want to install WG Pro on, then lo
 
 > **Check the exact model.** The Xiaomi Watch S3 uses `n62`, while the S3 eSIM uses `n62lte`. Find your model in the [device profiles](https://github.com/typheye/wgpro/tree/vela-wear/profiles) and choose the RPK whose filename starts with that codename.
 
-## Connect your first device
+---
+
+**Connect your first device**
 
 1. On your phone, open the wearables tab under Devices and tap **+**. Allow Bluetooth scanning and select your device.
 2. For compatible Xiaomi Bluetooth devices, enter the device’s Auth Key when prompted. Wait until the card shows a connected status, then tap it and open the device information screen.
 3. In the local installation section, select an app or watch face and wait for the wearable to confirm the result.
 
+---
+
 <a id="source"></a>
 
-## Get the source
+**Get the source**
 
 Each client lives on a separate branch. Run one of the commands below, open the resulting directory, and follow its README to set up your environment.
 
@@ -84,7 +90,9 @@ git clone --single-branch -b vela-wear https://github.com/typheye/wgpro.git vela
 
 Both Android clients use JDK 17 and their own Gradle wrappers. The Vela client uses Node.js 18+ and builds a separate package for each device profile. Check the signing requirements on your branch before building.
 
-## Contribute
+---
+
+**Contribute**
 
 When [reporting an issue](https://github.com/typheye/wgpro/issues), include your device model, OS and app versions, steps to reproduce, and expected behavior. Remove account details, device addresses, keys, and login QR codes from logs and screenshots. For code changes, target the relevant client branch and list the devices you tested.
 

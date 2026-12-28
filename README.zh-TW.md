@@ -2,7 +2,7 @@
   <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="腕管 Pro">
 </p>
 
-<h1 align="center">腕管 Pro</h1>
+<p align="center"><strong>腕管 Pro</strong></p>
 
 <p align="center">用手機探索應用程式、安裝錶面，在手腕上管理檔案、收發訊息。</p>
 
@@ -27,7 +27,7 @@
 
 ---
 
-<h3 align="center">Android 手機</h3>
+<p align="center"><strong>Android 手機</strong></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone.webp" width="100%" alt="Android 手機 | 淺色啟動畫面 | 深色啟動畫面"></a>
@@ -35,7 +35,7 @@
 
 <p align="center"><sub>淺色啟動畫面 | 深色啟動畫面</sub></p>
 
-<h3 align="center">Android 手錶與 Wear OS</h3>
+<p align="center"><strong>Android 手錶與 Wear OS</strong></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear.webp" width="100%" alt="Android 手錶與 Wear OS | 啟動畫面 | 九宮格首頁（介面示意）"></a>
@@ -43,7 +43,7 @@
 
 <p align="center"><sub>啟動畫面 | 九宮格首頁（介面示意）</sub></p>
 
-<h3 align="center">Vela 手錶與手環</h3>
+<p align="center"><strong>Vela 手錶與手環</strong></p>
 
 <p align="center">
   <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela.webp" width="100%" alt="Vela 手錶與手環 | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
@@ -51,7 +51,9 @@
 
 <p align="center"><sub>Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5 | Xiaomi Watch S4</sub></p>
 
-## 選擇適合你的版本
+---
+
+**選擇適合你的版本**
 
 腕管 Pro 提供三種用戶端。先確認要安裝在哪一台裝置上，再到 [Releases](https://github.com/typheye/wgpro/releases) 選擇對應平台的發行版。
 
@@ -64,15 +66,19 @@
 
 > **相同系列也要確認版本。** Xiaomi Watch S3 的代號是 `n62`，S3 eSIM 則是 `n62lte`。請先查看 [裝置設定檔](https://github.com/typheye/wgpro/tree/vela-wear/profiles) 確認型號，再依檔名前綴選擇 RPK。
 
-## 首次連線
+---
+
+**首次連線**
 
 1. 在手機上開啟裝置頁面，切換到穿戴裝置分頁，點選「+」。允許藍牙掃描後，選取自己的裝置。
 2. 新增相容的小米藍牙裝置時，依提示輸入裝置的 Auth Key。等卡片顯示已連線後，點選卡片查看裝置資訊。
 3. 在本機安裝區選擇應用程式或錶面，等待裝置確認安裝結果。
 
+---
+
 <a id="source"></a>
 
-## 取得原始碼
+**取得原始碼**
 
 各用戶端由獨立分支維護。請選擇下列其中一行指令，進入對應目錄後，依分支的 README 設定開發環境。
 
@@ -84,7 +90,9 @@ git clone --single-branch -b vela-wear https://github.com/typheye/wgpro.git vela
 
 兩個 Android 用戶端都使用 JDK 17 和各自的 Gradle Wrapper。Vela 版使用 Node.js 18+，依裝置設定檔建置。編譯前請確認所選分支的簽章需求。
 
-## 參與專案
+---
+
+**參與專案**
 
 [回報問題](https://github.com/typheye/wgpro/issues) 時，請附上裝置型號、系統版本、用戶端版本、重現步驟與預期結果。分享記錄或螢幕截圖前，請遮住帳號、裝置位址、金鑰和登入 QR Code。提交程式碼時，請選擇對應的用戶端分支並註明測試過的裝置。
 
