@@ -17,7 +17,7 @@
   <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img alt="Wear OS" src="https://img.shields.io/badge/Wear_OS-APK-C6540A?style=flat-square&amp;labelColor=303640"></a>
   <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img alt="Vela RPK" src="https://img.shields.io/badge/Vela-RPK-C6540A?style=flat-square&amp;labelColor=303640"></a>
   <a href="https://github.com/typheye/wgpro/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/typheye/wgpro/total?style=flat-square&amp;labelColor=303640&amp;color=C6540A"></a>
-  <a href="https://www.gnu.org/licenses/gpl-3.0.html"><img alt="GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0%2B-C6540A?style=flat-square&amp;labelColor=303640"></a>
+  <a href="LICENSE"><img alt="GNU GPL v3" src="https://img.shields.io/badge/License-GPL--3.0-C6540A?style=flat-square&amp;labelColor=303640"></a>
 </p>
 
 <p align="center">
@@ -99,3 +99,9 @@ git clone --single-branch -b vela-wear https://github.com/typheye/wgpro.git vela
 When [reporting an issue](https://github.com/typheye/wgpro/issues), include your device model, OS and app versions, steps to reproduce, and expected behavior. Redact account details, device addresses, keys, and login QR codes.
 
 Target the relevant platform branch in your pull request and list the devices you tested.
+
+---
+
+**License**
+
+Most of WG Pro is licensed under the [GNU GPL v3](LICENSE). The Android watch and Wear OS client is licensed under the [GNU AGPL v3](https://github.com/typheye/wgpro/blob/aosp-wear/LICENSE).
