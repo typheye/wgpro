@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="WG Pro">
+  <img src="assets/readme/icon-round.svg" width="54" height="54" alt="">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/name-en-dark.svg">
+    <img src="assets/readme/name-en.svg" width="171" height="54" alt="WG Pro">
+  </picture>
 </p>
-
-<p align="center"><strong>WG Pro</strong></p>
 
 <p align="center">Discover apps and install watch faces from your phone. Manage files and chat from your wrist.</p>
 
@@ -27,29 +29,14 @@
 
 ---
 
-<p align="center"><strong>Android phones</strong></p>
-
 <p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone-rounded.webp" width="100%" alt="Android phones | Light launch screen | Dark launch screen"></a>
+  <picture>
+    <source media="(max-width: 680px)" srcset="assets/readme/devices-compact.webp">
+    <img src="assets/readme/devices-wide.webp" width="100%" alt="Android phones | Android / Wear OS | Vela">
+  </picture>
 </p>
 
-<p align="center"><sub>Light launch screen | Dark launch screen</sub></p>
-
-<p align="center"><strong>Android watches and Wear OS</strong></p>
-
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear-rounded.webp" width="100%" alt="Android watches and Wear OS | Launch screen | Home grid (illustrative mockups)"></a>
-</p>
-
-<p align="center"><sub>Launch screen | Home grid (illustrative mockups)</sub></p>
-
-<p align="center"><strong>Vela watches and bands</strong></p>
-
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela-rounded.webp" width="100%" alt="Vela watches and bands | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
-</p>
-
-<p align="center"><sub>Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5 | Xiaomi Watch S4</sub></p>
+<p align="center"><sub><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android phones</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android / Wear OS</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela</a></sub></p>
 
 ---
 

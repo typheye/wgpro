@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="腕管 Pro">
+  <img src="assets/readme/icon-round.svg" width="54" height="54" alt="">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/name-zh-dark.svg">
+    <img src="assets/readme/name-zh.svg" width="171" height="54" alt="腕管 Pro">
+  </picture>
 </p>
-
-<p align="center"><strong>腕管 Pro</strong></p>
 
 <p align="center">用手機探索應用程式、安裝錶面，在手腕上管理檔案、收發訊息。</p>
 
@@ -27,29 +29,14 @@
 
 ---
 
-<p align="center"><strong>Android 手機</strong></p>
-
 <p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone-rounded.webp" width="100%" alt="Android 手機 | 淺色啟動畫面 | 深色啟動畫面"></a>
+  <picture>
+    <source media="(max-width: 680px)" srcset="assets/readme/devices-compact.webp">
+    <img src="assets/readme/devices-wide.webp" width="100%" alt="Android 手機 | Android 手錶 / Wear OS | Vela">
+  </picture>
 </p>
 
-<p align="center"><sub>淺色啟動畫面 | 深色啟動畫面</sub></p>
-
-<p align="center"><strong>Android 手錶與 Wear OS</strong></p>
-
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear-rounded.webp" width="100%" alt="Android 手錶與 Wear OS | 啟動畫面 | 九宮格首頁（介面示意）"></a>
-</p>
-
-<p align="center"><sub>啟動畫面 | 九宮格首頁（介面示意）</sub></p>
-
-<p align="center"><strong>Vela 手錶與手環</strong></p>
-
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela-rounded.webp" width="100%" alt="Vela 手錶與手環 | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
-</p>
-
-<p align="center"><sub>Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5 | Xiaomi Watch S4</sub></p>
+<p align="center"><sub><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手機</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手錶 / Wear OS</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela</a></sub></p>
 
 ---
 

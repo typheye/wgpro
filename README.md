@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="assets/readme/wgpro-2027.svg" width="96" height="96" alt="腕管 Pro">
+  <img src="assets/readme/icon-round.svg" width="54" height="54" alt="">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/name-zh-dark.svg">
+    <img src="assets/readme/name-zh.svg" width="171" height="54" alt="腕管 Pro">
+  </picture>
 </p>
-
-<p align="center"><strong>腕管 Pro</strong></p>
 
 <p align="center">在手机上发现应用、安装表盘，在腕上管理文件、收发消息。</p>
 
@@ -27,29 +29,14 @@
 
 ---
 
-<p align="center"><strong>Android 手机</strong></p>
-
 <p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-app"><img src="assets/readme/phone-rounded.webp" width="100%" alt="Android 手机 | 浅色启动页 | 深色启动页"></a>
+  <picture>
+    <source media="(max-width: 680px)" srcset="assets/readme/devices-compact.webp">
+    <img src="assets/readme/devices-wide.webp" width="100%" alt="Android 手机 | Android 手表 / Wear OS | Vela">
+  </picture>
 </p>
 
-<p align="center"><sub>浅色启动页 | 深色启动页</sub></p>
-
-<p align="center"><strong>Android 手表与 Wear OS</strong></p>
-
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img src="assets/readme/wear-rounded.webp" width="100%" alt="Android 手表与 Wear OS | 启动画面 | 九宫格首页（界面示意）"></a>
-</p>
-
-<p align="center"><sub>启动画面 | 九宫格首页（界面示意）</sub></p>
-
-<p align="center"><strong>Vela 手表与手环</strong></p>
-
-<p align="center">
-  <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img src="assets/readme/vela-rounded.webp" width="100%" alt="Vela 手表与手环 | Xiaomi Smart Band 9, Xiaomi Smart Band 9 Pro, REDMI Watch 5, Xiaomi Watch S4"></a>
-</p>
-
-<p align="center"><sub>Xiaomi Smart Band 9 | Xiaomi Smart Band 9 Pro | REDMI Watch 5 | Xiaomi Watch S4</sub></p>
+<p align="center"><sub><a href="https://github.com/typheye/wgpro/tree/aosp-app">Android 手机</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/aosp-wear">Android 手表 / Wear OS</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela</a></sub></p>
 
 ---
 
