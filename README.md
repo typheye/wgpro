@@ -17,7 +17,7 @@
   <a href="https://github.com/typheye/wgpro/tree/aosp-wear"><img alt="Wear OS" src="https://img.shields.io/badge/Wear_OS-APK-C6540A?style=flat-square&amp;labelColor=303640"></a>
   <a href="https://github.com/typheye/wgpro/tree/vela-wear"><img alt="Vela RPK" src="https://img.shields.io/badge/Vela-RPK-C6540A?style=flat-square&amp;labelColor=303640"></a>
   <a href="https://github.com/typheye/wgpro/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/typheye/wgpro/total?style=flat-square&amp;labelColor=303640&amp;color=C6540A"></a>
-  <a href="LICENSE"><img alt="GNU GPL v3" src="https://img.shields.io/badge/License-GPL--3.0-C6540A?style=flat-square&amp;labelColor=303640"></a>
+  <a href="LICENSE"><img alt="GNU AGPL v3" src="https://img.shields.io/badge/License-AGPL--3.0-C6540A?style=flat-square&amp;labelColor=303640"></a>
 </p>
 
 <p align="center">
@@ -99,9 +99,3 @@ git clone --single-branch -b vela-wear https://github.com/typheye/wgpro.git vela
 [反馈问题](https://github.com/typheye/wgpro/issues)时请附上设备型号、系统和应用版本、复现步骤及预期结果。请遮盖日志和截图中的账号、设备地址、密钥和登录二维码。
 
 提交代码时，请将改动发往对应平台的分支，并说明在哪些设备上验证过。
-
----
-
-**开源协议**
-
-腕管 Pro 主要采用 [GNU GPL v3](LICENSE)。Android 手表和 Wear OS 客户端采用 [GNU AGPL v3](https://github.com/typheye/wgpro/blob/aosp-wear/LICENSE)。
