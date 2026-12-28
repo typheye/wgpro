@@ -11,7 +11,7 @@
 <p align="center">用手機探索應用程式、安裝錶面，在手腕上管理檔案、收發訊息。</p>
 
 <p align="center">
-  <a href="assets/readme/devices-warm.webp"><img src="assets/readme/devices-warm.webp" width="100%" alt="Android 手機 | Android 手錶 / Wear OS | Vela"></a>
+  <a href="assets/readme/devices-lit.webp"><img src="assets/readme/devices-lit.webp" width="100%" alt="Android 手機 | Android 手錶 / Wear OS | Vela"></a>
 </p>
 
 <p align="center">

@@ -11,7 +11,7 @@
 <p align="center">Discover apps and install watch faces from your phone. Manage files and chat from your wrist.</p>
 
 <p align="center">
-  <a href="assets/readme/devices-warm.webp"><img src="assets/readme/devices-warm.webp" width="100%" alt="Android phones | Android / Wear OS | Vela"></a>
+  <a href="assets/readme/devices-lit.webp"><img src="assets/readme/devices-lit.webp" width="100%" alt="Android phones | Android / Wear OS | Vela"></a>
 </p>
 
 <p align="center">
