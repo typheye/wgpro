@@ -3,10 +3,8 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/name-zh-dark.svg">
     <img src="assets/readme/name-zh.svg" width="171" height="54" alt="腕管 Pro">
-  </picture>
-</p>
-
-<p align="center"><sub><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <a href="README.en.md">English</a></sub></p>
+  </picture><br>
+  <sub><strong>简体中文</strong> &nbsp;|&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;|&nbsp; <a href="README.en.md">English</a></sub></p>
 
 <p align="center">在手机上发现应用、安装表盘，在腕上管理文件、收发消息。</p>
 
@@ -26,49 +24,67 @@
   <a href="https://github.com/typheye/wgpro/releases"><img alt="下载发行版" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%E5%8F%91%E8%A1%8C%E7%89%88-C6540A?style=for-the-badge&amp;logo=github&amp;logoColor=white&amp;labelColor=303640"></a>
 </p>
 
-**选择适合你的版本**
+**选哪个安装包？**
 
-腕管 Pro 提供三个客户端。先看应用要装在哪台设备上，再到 [Releases](https://github.com/typheye/wgpro/releases) 选择对应平台的发行版。
+| 安装设备 | 下载文件 |
+| --- | --- |
+| [Android 手机](https://github.com/typheye/wgpro/tree/aosp-app) | 手机端 APK |
+| [Android 手表、手环或 Wear OS](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴端 APK |
+| [小米或 REDMI 的 Vela 设备](https://github.com/typheye/wgpro/tree/vela-wear) | 按设备代号选择 RPK |
 
-| 安装到 | 下载什么 | 可以做什么 |
-| --- | --- | --- |
-| [Android 手机](https://github.com/typheye/wgpro/tree/aosp-app) | 手机端 APK \| Android 7.0+ | 浏览社区资源，连接小米穿戴设备，安装应用与表盘 |
-| [Android 手表或手环](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴端 APK \| Android 7.0+ | 管理文件和应用、播放媒体，按圆屏或方屏调整布局 |
-| [Wear OS 手表](https://github.com/typheye/wgpro/tree/aosp-wear) | 穿戴端 APK | 与 Android 手表共用客户端，支持圆屏布局和个性主题 |
-| [小米或 REDMI 的 Vela 设备](https://github.com/typheye/wgpro/tree/vela-wear) | 与设备代号匹配的 RPK | 浏览文件、聊天、使用系统工具，界面适配手表和手环 |
+手机端和穿戴端 APK 均需 Android 7.0 或更高版本。Wear OS 与 Android 手表共用穿戴端 APK。
 
-> **同款设备也要核对版本。** Xiaomi Watch S3 对应 `n62`，S3 eSIM 对应 `n62lte`。可在 [设备配置表](https://github.com/typheye/wgpro/tree/vela-wear/profiles) 核对型号，再按文件名前缀选择 RPK。
+<details>
+<summary><strong>如何确认 Vela 设备代号？</strong></summary>
 
----
+Xiaomi Watch S3 用 `n62`，S3 eSIM 用 `n62lte`。在[机型表](https://github.com/typheye/wgpro/tree/vela-wear#机型表)中找到完整型号，再下载文件名以对应代号开头的 RPK。
 
-**第一次连接**
+</details>
+
+<details>
+<summary><strong>如何从手机安装应用或表盘？</strong></summary>
+
+适用于提供「本地安装」的手机版本和兼容的小米设备。
 
 1. 在手机端打开「设备 → 穿戴设备 → +」，允许蓝牙扫描，选择自己的设备。
 2. 添加兼容的小米蓝牙设备时，按提示输入设备的 Auth Key。等卡片显示「已连接」，点按卡片，选择「查看设备信息」。
 3. 在「本地安装」中选择应用或表盘，等待设备确认安装结果。
 
----
+</details>
 
 <a id="source"></a>
 
-**获取源码**
+<details>
+<summary><strong>从源码构建</strong></summary>
 
-每个客户端独立维护在一个分支中。选择下面一条命令，进入对应目录后按分支 README 配置开发环境。
+选择目标平台，进入对应分支查看签名要求和构建步骤。
+
+[`aosp-app`](https://github.com/typheye/wgpro/tree/aosp-app) | JDK 17 + Android SDK 36
 
 ```sh
 git clone --single-branch -b aosp-app https://github.com/typheye/wgpro.git aosp-app
+```
+
+[`aosp-wear`](https://github.com/typheye/wgpro/tree/aosp-wear) | JDK 17 + Android SDK 35
+
+```sh
 git clone --single-branch -b aosp-wear https://github.com/typheye/wgpro.git aosp-wear
+```
+
+[`vela-wear`](https://github.com/typheye/wgpro/tree/vela-wear) | Node.js 18+ / npm
+
+```sh
 git clone --single-branch -b vela-wear https://github.com/typheye/wgpro.git vela-wear
 ```
 
-两个 Android 客户端使用 JDK 17 和各自的 Gradle Wrapper。Vela 客户端使用 Node.js 18+，按设备配置构建。编译前请查看所选分支的签名要求。
+</details>
 
 ---
 
 **参与项目**
 
-[提交问题](https://github.com/typheye/wgpro/issues) 时，请附上设备型号、系统版本、客户端版本、复现步骤和预期结果。分享日志或截图前请遮盖账号、设备地址、密钥和登录二维码。提交代码时请选择对应客户端分支，并说明验证过的设备。
+[反馈问题](https://github.com/typheye/wgpro/issues)时请附上设备型号、系统和应用版本、复现步骤及预期结果。请遮盖日志和截图中的账号、设备地址、密钥和登录二维码。
 
----
+提交代码时，请将改动发往对应平台的分支，并说明在哪些设备上验证过。
 
 <p align="center">© 2025 wgpro 开发团队 &nbsp;|&nbsp; <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0-or-later</a> &nbsp;|&nbsp; <a href="mailto:typheye@typheye.com">Typheye</a></p>
