@@ -11,7 +11,7 @@
 <p align="center">在手机上发现应用、安装表盘，在腕上管理文件、收发消息。</p>
 
 <p align="center">
-  <a href="assets/readme/devices-fan.webp"><img src="assets/readme/devices-fan.webp" width="100%" alt="Android 手机 | Android 手表 / Wear OS | Vela"></a>
+  <a href="assets/readme/devices-warm.webp"><img src="assets/readme/devices-warm.webp" width="100%" alt="Android 手机 | Android 手表 / Wear OS | Vela"></a>
 </p>
 
 <p align="center">
