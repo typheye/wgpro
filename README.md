@@ -1,156 +1,93 @@
-# 腕管Pro Vela 统一端
+<p align="center">
+  <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/icon-round.svg" width="54" height="54" alt="">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/name-zh-dark.svg">
+    <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/name-zh.svg" width="171" height="54" alt="腕管 Pro">
+  </picture><br>
+  <strong>Vela 快应用</strong>
+</p>
 
-`vela-wear` 是腕管Pro Vela 设备后续唯一维护主线。一个公共源码树按真实设备
-代号选择 overlay、屏幕参数、`designWidth`、页面集合和网络实现，为每台设备
-生成独立的签名 RPK。`vela-watch` 与 `vela-band` 仅作为历史实现和问题对照。
+<p align="center">在小米和 REDMI 手表、手环上浏览文件、聊天和使用系统工具。</p>
 
-## 网络策略
+<p align="center">
+  <img src="https://raw.githubusercontent.com/typheye/wgpro/main/assets/readme/vela-rounded.webp" width="58%" alt="Vela 快应用界面示意">
+</p>
 
-| 设备类型 | networkMode | enableFetch | 数据通道 |
-|---|---|---|---|
-| Watch | `proxy` | `true` | 设备独立联网，经 proxy 域名 |
-| Band Pro | `proxy` | `true` | 设备独立联网，经 proxy 域名 |
-| Band / Band NFC | `bridge` | `false` | 客户端 Interconnect 桥接 |
+<p align="center"><sub>17 款设备 | RPK | Node.js 18+</sub></p>
 
-构建脚本会强制校验上述策略。需要调整某类设备的联网方式时，应集中修改
-`scripts/build.js` 中的策略表，而不是只改单个产物。
+<p align="center"><a href="https://github.com/typheye/wgpro/tree/main">项目首页</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/releases">下载发行版</a> &nbsp;|&nbsp; <a href="https://github.com/typheye/wgpro/issues">反馈问题</a></p>
 
-## Protobuf 兼容性
+<a id="机型表"></a>
 
-以下设备启用 `--enable-protobuf` 后会异常重启，构建时必须省略该参数：
+**按型号选择 RPK**
 
-- `p62` Xiaomi Watch S5
-- `q66cn` Xiaomi Smart Band 11
-- `p67cn` Xiaomi Smart Band 10 Pro
-- `p65` REDMI Watch 6
+下载文件名以设备代号开头的安装包。例如，Xiaomi Smart Band 10 使用 `o66cn`，NFC 版使用 `o66nfc`。点击代号可查看完整配置。
 
-对应 profile 使用 `"enableProtobuf": false`。其余设备默认开启 Protobuf；
-构建报告中的 `protobufEnabled` 会记录每个产物的实际选择。
+| 设备型号 | 代号 | 屏幕 |
+| --- | --- | --- |
+| Xiaomi Smart Band 9 | [n66cn](profiles/n66cn.json) | 192×490 |
+| Xiaomi Smart Band 9 NFC | [n66nfc](profiles/n66nfc.json) | 192×490 |
+| Xiaomi Smart Band 10 | [o66cn](profiles/o66cn.json) | 212×520 |
+| Xiaomi Smart Band 10 NFC | [o66nfc](profiles/o66nfc.json) | 212×520 |
+| Xiaomi Smart Band 11 | [q66cn](profiles/q66cn.json) | 212×520 |
+| Xiaomi Smart Band 9 Pro | [n67cn](profiles/n67cn.json) | 336×480 |
+| Xiaomi Smart Band 10 Pro | [p67cn](profiles/p67cn.json) | 336×480 |
+| Xiaomi Watch S3 | [n62](profiles/n62.json) | 466×466 |
+| Xiaomi Watch S3 eSIM | [n62lte](profiles/n62lte.json) | 466×466 |
+| Xiaomi Watch S4 Sport | [n62s](profiles/n62s.json) | 466×466 |
+| Xiaomi Watch S4 | [o62](profiles/o62.json) | 466×466 |
+| Xiaomi Watch S4 eSIM | [o62lte](profiles/o62lte.json) | 466×466 |
+| Xiaomi Watch S4 41mm | [o63](profiles/o63.json) | 466×466 |
+| REDMI Watch 5 | [o65](profiles/o65.json) | 432×514 |
+| REDMI Watch 5 eSIM | [o65m](profiles/o65m.json) | 432×514 |
+| Xiaomi Watch S5 | [p62](profiles/p62.json) | 480×480 |
+| REDMI Watch 6 | [p65](profiles/p65.json) | 432×514 |
 
-## 设备配置
+普通手环和 NFC 版通过手机的 Interconnect 桥接联网（`bridge`）。手环 Pro 与手表通过设备网络访问代理服务（`proxy`）。
 
-| 代号 | 设备 | designWidth | 屏幕 | 类型/网络 |
-|---|---|---:|---|---|
-| `n66cn` | Xiaomi Smart Band 9 | 192 | 192×490 pill | band / bridge |
-| `n66nfc` | Xiaomi Smart Band 9 NFC | 192 | 192×490 pill | band / bridge |
-| `n67cn` | Xiaomi Smart Band 9 Pro | 336 | 336×480 rect | band-pro / proxy |
-| `o66cn` | Xiaomi Smart Band 10 | 212 | 212×520 pill | band / bridge |
-| `o66nfc` | Xiaomi Smart Band 10 NFC | 212 | 212×520 pill | band / bridge |
-| `p67cn` | Xiaomi Smart Band 10 Pro | 336 | 336×480 rect | band-pro / proxy |
-| `q66cn` | Xiaomi Smart Band 11 | 212 | 212×520 pill | band / bridge |
-| `n62` | Xiaomi Watch S3 | 466 | 466×466 circle | watch / proxy |
-| `n62lte` | Xiaomi Watch S3 eSIM | 466 | 466×466 circle | watch / proxy |
-| `o62` | Xiaomi Watch S4 | 466 | 466×466 circle | watch / proxy |
-| `o62lte` | Xiaomi Watch S4 eSIM | 466 | 466×466 circle | watch / proxy |
-| `n62s` | Xiaomi Watch S4 Sport | 466 | 466×466 circle | watch / proxy |
-| `o63` | Xiaomi Watch S4 41mm | 466 | 466×466 circle | watch / proxy |
-| `o65` | REDMI Watch 5 | 432 | 432×514 rect | watch / proxy |
-| `o65m` | REDMI Watch 5 eSIM | 432 | 432×514 rect | watch / proxy |
-| `p65` | REDMI Watch 6 | 432 | 432×514 rect | watch / proxy |
-| `p62` | Xiaomi Watch S5 | 480 | 480×480 circle | watch / proxy |
+**构建单台设备的安装包**
 
-Vela 的手环工程类型同样是 `watch`，因此所有设备 profile 的
-`deviceTypeList` 都必须是 `["watch"]`。设备差异由 profile 和 overlay 处理，
-而不是伪造 `band` 工程类型。
+准备 Node.js 18+ 和 npm。在项目根目录的 `sign/release/` 放入配套的 `private.pem` 和 `certificate.pem`。配置检查与开发构建也会检查这两个文件。请勿提交私钥。
 
-## 构建
+以 Xiaomi Smart Band 10 为例，其他设备请替换代号。
 
-```bash
-# 首次进入仓库先安装本地依赖
+```sh
 npm ci
-
-# 只校验全部设备配置，不执行 AIoT 编译
 npm run check
-
-# 所有设备全部构建
-npm run release
-
-# 单个设备，例如 Band 10
-npm run release:device -- o66cn
-
-# 单个设备开发构建
-npm run build:device -- p65 --build
-
-# 查看命令帮助
-node scripts/build.js --help
+npm run build:device -- o66cn --build
 ```
 
-产物：
+打开 `dist/o66cn/build.json` 核对本次生成的 RPK 文件名与 SHA-256。开发构建关闭 JSC 和 Protobuf。需要验证发布行为时，运行 `npm run release:device -- o66cn`，检查报告中的 `buildMode` 和 `protobufEnabled`。
 
-```text
-dist/<codename>/<codename>_<device-name>_<version>_<YYYYMMDDHHmmss>.rpk
-dist/build-index.json
-```
+<details>
+<summary><strong>发布构建与兼容性</strong></summary>
 
-构建脚本会：
+发布包开启 JSC。为避免异常重启，[q66cn](profiles/q66cn.json)、[p67cn](profiles/p67cn.json)、[p62](profiles/p62.json)、[p65](profiles/p65.json) 禁用 Protobuf，其他机型默认开启。
 
-1. 复制公共 `src/`；
-2. 叠加 `variants/<codename>/`；
-3. Band 设备删除浏览器、音乐播放器和手表专属资源；
-4. 把设备代号对应的真实屏幕宽度写入 `designWidth`；
-5. 生成 build profile，并按设备能力决定是否启用 Protobuf；
-6. 普通 Band 写入 `enableFetch=false` 使用客户端桥接；Band Pro 和 Watch
-   写入 `enableFetch=true`，并在构建时固定 `networkProxy=true`；
-7. 使用 release 证书签名；
-8. 解包回读 manifest，校验屏幕、页面、能力和设备配置；
-9. 生成包含产物 SHA256、大小和网络模式的 `build.json`。
+| 命令 | 用途 |
+| --- | --- |
+| `node scripts/build.js o66cn --check` | 只检查指定设备配置 |
+| `npm start` | 按默认发布模式构建 Watch S5（p62） |
+| `npm run build` / `npm run release` | 分别构建全部开发包或发布包 |
+| `npm run lint` | 检查公共源码，覆盖层需另行验证 |
 
-签名证书不进入 Git。首次构建前需把
-`sign/release/{private.pem,certificate.pem}` 放到仓库根目录的
-`sign/release/` 下。构建只使用 `vela-wear/node_modules`，不再借用其他仓库。
+</details>
 
-## 新增设备
+<details>
+<summary><strong>修改布局、资源与联网策略</strong></summary>
 
-在 `profiles/` 增加真实设备代号 JSON，并在必要时创建
-`variants/<codename>/`。不要复制整套 `src/`；只有与公共实现确实不同的文件
-才进入 overlay。`productName`、真实屏幕宽度、`designWidth`、页面能力和
-`networkMode` 必须与构建策略一致，提交前先运行 `npm run check`。
+[构建脚本](scripts/build.js) 先复制 [公共源码](src/)，再按设备配置覆盖文件、移除不支持的页面并裁剪资源。手环也使用 `watch` 工程类型，布局宽度取实际屏幕宽度。浏览器和音乐播放器仅保留在手表构建中。
+
+- [普通手环与 NFC 版](variants/band/README.md) 共用药丸屏布局。[Band Pro](variants/band-pro/README.md) 直接从手表布局适配。
+- 联网问题先检查 [请求封装](src/utils/fetch.js) 和对应设备的 `features.networkMode`。修改公共页面后检查覆盖层是否存在同名文件。
+- 构建共用 `.work/` 与 `dist/`，请串行运行。全量结果见 `dist/build-index.json`。
+
+</details>
 
 ---
 
-## ⚙️ 项目构建指南  
+**参与项目**
 
-### 🛠️ 开发环境  
-```bash
-# 安装依赖
-npm install
+请在 [Issues](https://github.com/typheye/wgpro/issues) 中附上设备型号、系统和应用版本、复现步骤与预期结果。分享日志或截图前请遮盖账号、密钥、设备地址和登录二维码。
 
-# 启动开发服务器
-npm run start
-```
-
-### 📦 生产构建  
-```bash
-# 全部设备的开发构建
-npm run build
-
-# 全部设备的签名发布包（已启用 JSC 与 Protobuf）
-npm run release
-```
-
-### 🐞 调试模式  
-```bash
-# 实时监控模式
-npm run watch
-```
-
----
-
-## 📜 开源协议  
-[![GPLv3 License](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)  
-本项目采用 **GNU General Public License v3.0** 许可证
-
-```text
-版权所有 (C) 2025 wgpro 开发团队
-
-本程序是自由软件：您可以根据自由软件基金会发布的 GNU 通用公共许可证第3版或
-（根据您的选择）任何更高版本重新分发和/或修改它。
-
-本程序的发布是希望它有用，但没有任何担保；甚至没有适销性或特定用途适用性的隐含担保。
-有关更多详细信息，请参阅 GNU 通用公共许可证。
-
-您应该已经收到了 GNU 通用公共许可证的副本。如果没有，请参阅 <https://www.gnu.org/licenses/>.
-```
-
-> ✨ 由Typheye提供技术支持  
-> 🐞 问题反馈: [typheye@typheye.com](mailto:typheye@typheye.com)
+<p align="center"><sub>© 2025 wgpro 开发团队 &nbsp;|&nbsp; <a href="LICENSE">GPL-3.0-or-later</a> &nbsp;|&nbsp; <a href="mailto:typheye@typheye.com">Typheye</a></sub></p>
