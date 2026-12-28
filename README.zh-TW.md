@@ -33,11 +33,10 @@
 
 <p align="center">
   <img src="assets/readme/watch-home.svg" width="30%" alt="九宮格首頁">
-  <img src="assets/readme/watch-settings.svg" width="30%" alt="應用程式設定">
-  <img src="assets/readme/watch-theme.svg" width="30%" alt="個人化主題">
+  <img src="assets/readme/watch-launch.svg" width="30%" alt="啟動畫面">
 </p>
 
-<p align="center">Wear OS 模擬器 · 九宮格首頁 / 應用程式設定 / 個人化主題</p>
+<p align="center">九宮格首頁（Wear OS 模擬器） · 啟動畫面示意圖</p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela 手錶與手環</a></h3>
 

@@ -33,11 +33,10 @@
 
 <p align="center">
   <img src="assets/readme/watch-home.svg" width="30%" alt="Home grid">
-  <img src="assets/readme/watch-settings.svg" width="30%" alt="App settings">
-  <img src="assets/readme/watch-theme.svg" width="30%" alt="Themes">
+  <img src="assets/readme/watch-launch.svg" width="30%" alt="Launch screen">
 </p>
 
-<p align="center">Wear OS emulator · Home grid / App settings / Themes</p>
+<p align="center">Home grid (Wear OS emulator) · Launch screen mockup</p>
 
 <h3 align="center"><a href="https://github.com/typheye/wgpro/tree/vela-wear">Vela watches and bands</a></h3>
 
